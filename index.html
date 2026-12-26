@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sank TV — Google TV Remote</title>
+  <title>Sank TV — نظام العائلة</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -15,14 +15,14 @@
       --accent: #3ea6ff;
       --accent-2: #ff3d57;
       --ok: #22c55e;
-      --border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.1);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #172033 0%, var(--bg) 60%);
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 62%);
       color: var(--text);
       min-height: 100vh;
     }
@@ -33,362 +33,219 @@
       justify-content: space-between;
       padding: 16px 24px;
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 14, 20, 0.78);
+      background: rgba(11, 14, 20, 0.82);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 10;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
-    }
-
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
+    .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--ok)); }
 
     .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      background: var(--surface);
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.9rem; color: var(--muted); background: var(--surface);
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
     }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #64748b;
-    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
     .status.connected .status-dot { background: var(--ok); }
     .status.connected { color: var(--text); }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 28px 20px 60px;
-    }
-
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
     .screen { display: none; }
     .screen.active { display: block; }
 
-    .hero-title { font-size: 1.9rem; margin: 0 0 8px; }
-    .hero-sub { color: var(--muted); margin: 0 0 28px; }
+    .hero-title { font-size: 2rem; margin: 0 0 8px; }
+    .hero-sub { color: var(--muted); margin: 0 0 26px; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
 
     .card {
       background: linear-gradient(160deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease;
-      text-align: right;
-      color: var(--text);
+      border: 1px solid var(--border); border-radius: 24px; padding: 26px;
+      cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease;
+      text-align: right; color: var(--text);
     }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(62, 166, 255, 0.55);
-    }
-
-    .card h3 { margin: 12px 0 6px; font-size: 1.25rem; }
-    .card p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .card:hover { transform: translateY(-3px); border-color: rgba(62, 166, 255, 0.6); }
+    .card h3 { margin: 12px 0 6px; font-size: 1.3rem; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.55; }
 
     .badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(62, 166, 255, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(62, 166, 255, 0.3);
+      display: inline-block; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);
     }
+    .badge.blue { background: rgba(62, 166, 255, 0.14); color: var(--accent); border-color: rgba(62, 166, 255, 0.35); }
 
     .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 0.98rem;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px 18px; font-size: 1rem; cursor: pointer;
     }
-
     .btn:hover { background: #263247; }
-    .btn:active { transform: scale(0.98); }
-    .btn.primary {
-      background: var(--accent);
-      color: #06101c;
-      font-weight: 700;
-      border: none;
-    }
+    .btn.primary { background: var(--accent); color: #06101c; font-weight: 700; border: none; }
 
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 18px;
-    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
 
     .code-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 2.3rem;
-      letter-spacing: 0.25em;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 26px;
-      display: inline-block;
-      user-select: all;
-      margin: 12px 0 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2.4rem;
+      letter-spacing: 0.25em; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px 28px; display: inline-block; user-select: all; margin: 12px 0 18px;
     }
 
     input {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 1rem;
-      outline: none;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px 15px; font-size: 1rem; outline: none;
     }
     input:focus { border-color: var(--accent); }
-
-    .code-input {
-      text-transform: uppercase;
-      letter-spacing: 0.22em;
-      font-size: 1.35rem;
-      width: 190px;
-      text-align: center;
-    }
+    .code-input { text-transform: uppercase; letter-spacing: 0.22em; font-size: 1.35rem; width: 190px; text-align: center; }
 
     .player-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid var(--border);
+      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
+      border-radius: 22px; overflow: hidden; border: 1px solid var(--border);
     }
-
-    .player-wrap iframe,
-    .player-wrap > div,
-    .player-wrap video {
-      width: 100% !important;
-      height: 100% !important;
-      border: 0;
-      object-fit: contain;
+    .player-wrap:fullscreen, .player-wrap:-webkit-full-screen {
+      width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; border: 0;
+    }
+    .player-wrap iframe, .player-wrap > div, .player-wrap video {
+      width: 100% !important; height: 100% !important; border: 0; object-fit: contain;
     }
 
     .remote-shell {
-      max-width: 460px;
-      margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 22px;
+      max-width: 480px; margin: 0 auto; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 30px; padding: 24px;
     }
-
-    .remote-pad {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin: 18px 0;
-    }
-
-    .remote-btn {
-      padding: 18px 14px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      border-radius: 18px;
-    }
-
+    .remote-pad { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 18px 0; }
+    .remote-btn { padding: 20px 14px; font-size: 1.1rem; font-weight: 700; border-radius: 20px; }
     .remote-btn.wide { grid-column: span 2; }
-    .hint { color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+    .hint { color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
 
-    .history {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 14px;
+    .list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px;
     }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-    }
-
-    .history-item span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--muted);
-    }
+    .list-meta { min-width: 0; }
+    .list-title { font-weight: 700; font-size: 0.96rem; }
+    .list-url { font-size: 0.82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>Sank TV</span>
-    </div>
-    <div id="statusBadge" class="status">
-      <span class="status-dot"></span>
-      <span id="statusText">غير متصل</span>
-    </div>
+    <div class="brand"><span class="brand-dot"></span><span>Sank TV</span></div>
+    <div id="statusBadge" class="status"><span class="status-dot"></span><span id="statusText">غير متصل</span></div>
   </header>
 
   <main class="container">
-    <!-- 1. شاشة البداية -->
+    <!-- البداية -->
     <section id="screen-home" class="screen active">
-      <h1 class="hero-title">اختر وضع التشغيل</h1>
-      <p class="hero-sub">ابدأ شاشة التلفزيون لعرض التطبيقات، أو افتح الريموت لإرسال الفيديوهات والتحكم.</p>
+      <h1 class="hero-title">Sank TV للعائلة</h1>
+      <p class="hero-sub">اختر شاشة التلفزيون للعرض، أو الريموت للتحكم وإرسال الفيديوهات بدون إعلانات.</p>
       <div class="grid-2">
         <button class="card" onclick="enterTV()">
-          <span class="badge">Google TV</span>
+          <span class="badge">بدون إعلانات (مباشر)</span>
           <h3>تلفزيون (TV)</h3>
-          <p>يعرض تطبيق YouTube وتطبيق توصيل ريموت مع رمز من 6 خانات.</p>
+          <p>يعرض المشغّل العائلي ورمز الربط المكون من 6 خانات.</p>
         </button>
         <button class="card" onclick="enterRemote()">
-          <span class="badge">Controller</span>
+          <span class="badge blue">تحكم سهل</span>
           <h3>ريموت (Remote)</h3>
-          <p>اكتب رمز التلفزيون، أرسل رابط أي فيديو، وتحكم في التشغيل والصوت.</p>
+          <p>أزرار كبيرة، مفضلة محفوظة، وإرسال روابط فيديو مباشرة أو يوتيوب.</p>
         </button>
       </div>
     </section>
 
-    <!-- 2. شاشة التلفزيون الرئيسية -->
+    <!-- قائمة التلفزيون -->
     <section id="screen-tv" class="screen">
       <div class="row">
         <button class="btn" onclick="goHome()">الرئيسية</button>
-        <span class="badge">رمز التلفزيون: <strong id="tvCodeMini">------</strong></span>
+        <span class="badge blue">الرمز: <strong id="tvCodeMini">------</strong></span>
       </div>
-      <h2 class="hero-title">تطبيقات Sank TV</h2>
-      <p class="hero-sub">اختر تطبيقاً لفتحه على الشاشة.</p>
+      <h2 class="hero-title">تطبيقات التلفزيون</h2>
       <div class="grid-2">
-        <button class="card" onclick="openTVApp('youtube')">
-          <span class="badge">Media</span>
-          <h3>YouTube</h3>
-          <p>مشغّل جاهز لاستقبال روابط الفيديو والأوامر مباشرة من الريموت.</p>
+        <button class="card" onclick="openTVApp('player')">
+          <span class="badge">أساسي</span>
+          <h3>المشغّل العائلي</h3>
+          <p>أولوية لروابط الفيديو المباشرة (.mp4 / .webm) بدون إعلانات، مع دعم يوتيوب.</p>
         </button>
         <button class="card" onclick="openTVApp('pair')">
-          <span class="badge">Pairing</span>
+          <span class="badge blue">ربط</span>
           <h3>توصيل ريموت</h3>
-          <p>عرض رمز الربط المكون من 6 حروف وأرقام وحالة الاتصال.</p>
+          <p>عرض رمز من 6 حروف وأرقام لربط الجوال.</p>
         </button>
       </div>
     </section>
 
-    <!-- 3. تطبيق توصيل ريموت على التلفزيون -->
+    <!-- ربط التلفزيون -->
     <section id="screen-tv-pair" class="screen">
       <div class="row">
-        <button class="btn" onclick="openTVApp('home')">رجوع للتلفزيون</button>
-        <button class="btn" onclick="openTVApp('youtube')">فتح YouTube</button>
+        <button class="btn" onclick="openTVApp('home')">رجوع</button>
+        <button class="btn" onclick="openTVApp('player')">فتح المشغّل</button>
       </div>
       <h2>توصيل ريموت</h2>
-      <p class="hint">افتح الموقع في الجوال أو تبويب آخر واختر <strong>ريموت</strong> ثم أدخل الرمز التالي:</p>
+      <p class="hint">افتح الموقع في الجوال واختر <strong>ريموت</strong> ثم اكتب الرمز:</p>
       <div id="tvCodeDisplay" class="code-box">------</div>
       <div class="row">
         <button class="btn primary" onclick="copyTVCode()">نسخ الرمز</button>
-        <button class="btn" onclick="regenerateTVCode()">توليد رمز جديد</button>
+        <button class="btn" onclick="regenerateTVCode()">رمز جديد</button>
       </div>
-      <p id="pairInfo" class="hint">بانتظار اتصال الريموت...</p>
+      <p id="pairInfo" class="hint">بانتظار الاتصال...</p>
     </section>
 
-    <!-- 4. تطبيق YouTube على التلفزيون -->
-    <section id="screen-tv-yt" class="screen">
+    <!-- المشغّل -->
+    <section id="screen-tv-player" class="screen">
       <div class="row">
-        <button class="btn" onclick="openTVApp('home')">رجوع للتلفزيون</button>
-        <button class="btn" onclick="openTVApp('pair')">الرمز: <span id="tvCodeYt">------</span></button>
+        <button class="btn" onclick="openTVApp('home')">رجوع</button>
+        <button class="btn" onclick="openTVApp('pair')">الرمز: <span id="tvCodePlayer">------</span></button>
+        <button id="tvFsBtn" class="btn primary" onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
       </div>
-
-      <div class="player-wrap">
-        <div id="ytPlayer"></div>
-        <video id="directVideo" controls playsinline style="display:none;"></video>
+      <div id="playerWrap" class="player-wrap">
+        <video id="directVideo" controls playsinline></video>
+        <div id="ytPlayer" style="display:none;"></div>
       </div>
-      <p id="ytCmdLog" class="hint" style="margin-top:12px;">أرسل رابط فيديو من الريموت ليشتغل هنا.</p>
+      <p id="tvLog" class="hint" style="margin-top:12px;">جاهز لتشغيل روابط الفيديو المباشرة بدون إعلانات.</p>
     </section>
 
-    <!-- 5. شاشة الريموت -->
+    <!-- الريموت -->
     <section id="screen-remote" class="screen">
-      <div class="row">
-        <button class="btn" onclick="goHome()">الرئيسية</button>
-      </div>
+      <div class="row"><button class="btn" onclick="goHome()">الرئيسية</button></div>
       <div class="remote-shell">
-        <h2 style="margin-top:0;">ريموت Sank TV</h2>
-        <p class="hint">أدخل رمز التلفزيون (6 حروف وأرقام) ثم أرسل رابط الفيديو.</p>
-
+        <h2 style="margin-top:0;">ريموت العائلة</h2>
         <div class="row">
-          <input id="remoteCodeInput" class="code-input" maxlength="6" autocapitalize="characters" placeholder="PQ8NMA" />
+          <input id="remoteCodeInput" class="code-input" maxlength="6" autocapitalize="characters" placeholder="A1B2C3" />
           <button class="btn primary" onclick="connectRemote()">اتصال</button>
         </div>
 
         <div class="row">
-          <input id="ytUrlInput" style="flex:1; min-width:180px;" placeholder="الصق رابط YouTube أو .mp4 هنا" />
-          <button class="btn" onclick="pasteUrl()">لصق</button>
-          <button class="btn primary" onclick="sendVideo()">تشغيل على الشاشة</button>
+          <input id="titleInput" style="flex:1; min-width:140px;" placeholder="اسم الفيديو (اختياري)" />
+        </div>
+        <div class="row">
+          <input id="urlInput" style="flex:1; min-width:180px;" placeholder="رابط مباشر .mp4/.webm (مفضل) أو يوتيوب" />
+          <button class="btn primary" onclick="sendAndSaveVideo()">تشغيل وحفظ</button>
         </div>
 
         <div class="remote-pad">
           <button class="btn remote-btn wide" onclick="sendCmd({ type: 'toggle_play' })">▶ / ⏸ تشغيل وإيقاف</button>
           <button class="btn remote-btn" onclick="sendCmd({ type: 'seek', delta: -5 })">⏪ -5 ثواني</button>
           <button class="btn remote-btn" onclick="sendCmd({ type: 'seek', delta: 5 })">⏩ +5 ثواني</button>
-          <button class="btn remote-btn" onclick="sendCmd({ type: 'toggle_mute' })">🔇 كتم / إلغاء الكتم</button>
-          <button class="btn remote-btn" onclick="sendCmd({ type: 'skip_ad_try' })">⏭ تخطي إعلان (محاولة)</button>
+          <button class="btn remote-btn" onclick="sendCmd({ type: 'toggle_mute' })">🔇 كتم / صوت</button>
+          <button class="btn remote-btn" onclick="sendCmd({ type: 'toggle_fullscreen' })">⛶ ملء الشاشة</button>
         </div>
 
-        <p id="remoteLog" class="hint">ملاحظة: يوتيوب يمنع تخطي الإعلانات برمجياً؛ زر التخطي يحاول تقديم 30 ثانية وفك الكتم.</p>
-
-        <div id="historyList" class="history"></div>
+        <p id="remoteLog" class="hint">الروابط المباشرة تعمل بدون إعلانات؛ روابط يوتيوب قد تعرض إعلانات من يوتيوب.</p>
+        <h3 style="margin:16px 0 6px; font-size:1rem;">المفضلة المحفوظة</h3>
+        <div id="favoritesList" class="list"></div>
       </div>
     </section>
   </main>
 
   <script>
     const PREFIX = "SANKTV_";
-    const DEFAULT_VIDEO_ID = "M7lc1UVf-VE";
+    const STORAGE_KEY = "sanktv_favorites_v1";
 
-    let role = null;
-    let tvCode = "";
-    let peer = null;
-    let conn = null;
-    let bc = null;
-
-    let ytPlayer = null;
-    let ytReady = false;
-    let ytApiRequested = false;
-    let activeMode = "yt"; // "yt" | "direct"
-    let pendingVideoId = DEFAULT_VIDEO_ID;
-    const recentUrls = [];
+    let tvCode = "", peer = null, conn = null, bc = null;
+    let ytPlayer = null, ytReady = false, ytApiRequested = false;
+    let mode = "direct"; // "direct" | "yt"
+    let favorites = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -396,329 +253,195 @@
     }
 
     function setStatus(connected, text) {
-      const badge = document.getElementById("statusBadge");
-      const label = document.getElementById("statusText");
-      badge.classList.toggle("connected", connected);
-      label.textContent = text;
+      document.getElementById("statusBadge").classList.toggle("connected", connected);
+      document.getElementById("statusText").textContent = text;
     }
 
     function randomCode(len = 6) {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let out = "";
-      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
+      return Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
     }
 
-    function goHome() {
-      role = null;
-      cleanupConnections();
-      setStatus(false, "غير متصل");
-      showScreen("screen-home");
+    function cleanup() {
+      [conn, peer, bc].forEach(x => { try { x && (x.close ? x.close() : x.destroy()); } catch {} });
+      conn = peer = bc = null;
     }
 
-    function cleanupConnections() {
-      if (conn) { try { conn.close(); } catch {} conn = null; }
-      if (peer) { try { peer.destroy(); } catch {} peer = null; }
-      if (bc) { try { bc.close(); } catch {} bc = null; }
-    }
+    function goHome() { cleanup(); setStatus(false, "غير متصل"); showScreen("screen-home"); }
 
-    function setupBroadcast(code, onMsg) {
-      bc = new BroadcastChannel(PREFIX + code);
-      bc.onmessage = (e) => onMsg(e.data);
-    }
-
-    // --- مشغّل التلفزيون ---
-    function switchPlayerMode(mode) {
-      activeMode = mode;
-      const ytEl = document.getElementById("ytPlayer");
-      const videoEl = document.getElementById("directVideo");
-      if (mode === "direct") {
-        if (ytEl) ytEl.style.display = "none";
-        if (videoEl) videoEl.style.display = "block";
-        if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === "function") ytPlayer.pauseVideo();
-      } else {
-        if (videoEl) { videoEl.pause(); videoEl.style.display = "none"; }
-        if (ytEl) ytEl.style.display = "block";
-      }
-    }
-
-    function ensureYouTubePlayer(videoId) {
-      switchPlayerMode("yt");
-      if (videoId) pendingVideoId = videoId;
-
-      if (window.YT && typeof window.YT.Player === "function") {
-        if (!ytPlayer) {
-          ytPlayer = new YT.Player("ytPlayer", {
-            videoId: pendingVideoId,
-            playerVars: {
-              rel: 0,
-              playsinline: 1,
-              origin: window.location.origin
-            },
-            events: {
-              onReady: () => {
-                ytReady = true;
-                if (pendingVideoId && pendingVideoId !== DEFAULT_VIDEO_ID) {
-                  ytPlayer.loadVideoById(pendingVideoId);
-                }
-              },
-              onError: (e) => {
-                const log = document.getElementById("ytCmdLog");
-                if (log) {
-                  log.textContent = `تعذر تشغيل الفيديو داخل الصفحة (رمز ${e.data}). جرّب رابط فيديو آخر يسمح بالتضمين.`;
-                }
-              }
-            }
-          });
-        } else if (ytReady && videoId && typeof ytPlayer.loadVideoById === "function") {
-          const currentData = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
-          if (!currentData || currentData.video_id !== videoId) {
-            ytPlayer.loadVideoById(videoId);
-          }
-        }
-        return;
-      }
-
-      if (!ytApiRequested) {
-        ytApiRequested = true;
-        const tag = document.createElement("script");
-        tag.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(tag);
-      }
-    }
-
-    window.onYouTubeIframeAPIReady = function () {
-      if (document.getElementById("screen-tv-yt").classList.contains("active") && activeMode === "yt") {
-        ensureYouTubePlayer(pendingVideoId);
-      }
-    };
-
-    function playDirectVideo(url) {
-      switchPlayerMode("direct");
-      const videoEl = document.getElementById("directVideo");
-      if (videoEl.src !== url) videoEl.src = url;
-      videoEl.play().catch(() => {});
-    }
-
-    // --- وضع التلفزيون ---
     function enterTV() {
-      role = "tv";
+      cleanup();
       tvCode = randomCode(6);
-      updateCodeLabels();
-      initTVPeer(tvCode);
+      ["tvCodeDisplay", "tvCodeMini", "tvCodePlayer"].forEach(id => document.getElementById(id).textContent = tvCode);
+      bc = new BroadcastChannel(PREFIX + tvCode);
+      bc.onmessage = (e) => handleCmd(e.data);
+      setStatus(false, "TV • " + tvCode);
+      if (typeof Peer !== "undefined") {
+        peer = new Peer(PREFIX + tvCode);
+        peer.on("connection", (incoming) => {
+          conn = incoming;
+          setStatus(true, "متصل بالريموت");
+          document.getElementById("pairInfo").textContent = "تم الاتصال بنجاح!";
+          conn.on("data", handleCmd);
+          conn.on("close", () => setStatus(false, "انقطع الاتصال"));
+        });
+      }
       showScreen("screen-tv");
     }
 
-    function regenerateTVCode() {
-      cleanupConnections();
-      tvCode = randomCode(6);
-      updateCodeLabels();
-      initTVPeer(tvCode);
-      document.getElementById("pairInfo").textContent = "تم توليد رمز جديد، بانتظار الاتصال...";
-    }
-
-    function updateCodeLabels() {
-      document.getElementById("tvCodeDisplay").textContent = tvCode;
-      document.getElementById("tvCodeMini").textContent = tvCode;
-      document.getElementById("tvCodeYt").textContent = tvCode;
-    }
-
-    function copyTVCode() {
-      navigator.clipboard?.writeText(tvCode);
-      document.getElementById("pairInfo").textContent = "تم نسخ الرمز: " + tvCode;
-    }
+    function regenerateTVCode() { enterTV(); }
+    function copyTVCode() { navigator.clipboard?.writeText(tvCode); document.getElementById("pairInfo").textContent = "تم نسخ الرمز."; }
 
     function openTVApp(app) {
       if (app === "home") showScreen("screen-tv");
       if (app === "pair") showScreen("screen-tv-pair");
-      if (app === "youtube") {
-        showScreen("screen-tv-yt");
-        if (activeMode === "yt" && !ytPlayer) ensureYouTubePlayer(pendingVideoId);
+      if (app === "player") showScreen("screen-tv-player");
+    }
+
+    function switchMode(nextMode) {
+      mode = nextMode;
+      const v = document.getElementById("directVideo");
+      const yt = document.getElementById("ytPlayer");
+      if (mode === "direct") {
+        yt.style.display = "none";
+        v.style.display = "block";
+        if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo();
+      } else {
+        v.pause();
+        v.style.display = "none";
+        yt.style.display = "block";
       }
     }
 
-    function initTVPeer(code) {
-      setStatus(false, "TV • جاهز (" + code + ")");
-      setupBroadcast(code, handleTVCommand);
-
-      if (typeof Peer === "undefined") return;
-      peer = new Peer(PREFIX + code);
-      peer.on("open", () => setStatus(false, "TV • بانتظار الريموت"));
-      peer.on("connection", (incoming) => {
-        conn = incoming;
-        setStatus(true, "متصل بالريموت");
-        document.getElementById("pairInfo").textContent = "تم توصيل الريموت بنجاح!";
-        conn.on("data", handleTVCommand);
-        conn.on("close", () => setStatus(false, "انقطع الريموت"));
-      });
-      peer.on("error", () => setStatus(false, "TV • وضع محلي (Broadcast)"));
-    }
-
-    function extractYTId(input) {
-      const trimmed = (input || "").trim();
-      const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
-      if (match) return match[1];
-      return /^[A-Za-z0-9_-]{11}$/.test(trimmed) ? trimmed : null;
-    }
-
-    function isDirectVideoUrl(input) {
-      return /^https?:\/\/.+\.(mp4|webm|ogg)(\?.*)?$/i.test((input || "").trim());
-    }
-
-    function handleTVCommand(cmd) {
-      if (!cmd || !cmd.type) return;
-      if (!document.getElementById("screen-tv-yt").classList.contains("active")) {
-        openTVApp("youtube");
-      }
-      const log = document.getElementById("ytCmdLog");
-      const videoEl = document.getElementById("directVideo");
-
-      if (cmd.type === "toggle_play") {
-        if (activeMode === "direct") {
-          if (videoEl.paused) videoEl.play().catch(() => {});
-          else videoEl.pause();
-          log.textContent = "أمر من الريموت: تبديل التشغيل";
-          return;
-        }
-        if (!ytReady || !ytPlayer) return;
-        const state = ytPlayer.getPlayerState();
-        if (state === YT.PlayerState.PLAYING) {
-          ytPlayer.pauseVideo();
-          log.textContent = "أمر من الريموت: إيقاف مؤقت";
-        } else {
-          ytPlayer.playVideo();
-          log.textContent = "أمر من الريموت: تشغيل";
-        }
-      } else if (cmd.type === "toggle_mute") {
-        if (activeMode === "direct") {
-          videoEl.muted = !videoEl.muted;
-          log.textContent = videoEl.muted ? "أمر من الريموت: كتم الصوت" : "أمر من الريموت: إلغاء الكتم";
-          return;
-        }
-        if (!ytReady || !ytPlayer) return;
-        if (ytPlayer.isMuted()) {
-          ytPlayer.unMute();
-          log.textContent = "أمر من الريموت: إلغاء الكتم";
-        } else {
-          ytPlayer.mute();
-          log.textContent = "أمر من الريموت: كتم الصوت";
-        }
-      } else if (cmd.type === "seek") {
-        const delta = Number(cmd.delta || 0);
-        if (activeMode === "direct") {
-          videoEl.currentTime = Math.max(0, videoEl.currentTime + delta);
-          log.textContent = `أمر من الريموت: ${delta > 0 ? "+" : ""}${delta} ثواني`;
-          return;
-        }
-        if (!ytReady || !ytPlayer) return;
-        const nextTime = Math.max(0, ytPlayer.getCurrentTime() + delta);
-        ytPlayer.seekTo(nextTime, true);
-        log.textContent = `أمر من الريموت: ${delta > 0 ? "+" : ""}${delta} ثواني`;
-      } else if (cmd.type === "skip_ad_try") {
-        if (activeMode === "direct") {
-          videoEl.currentTime = Math.max(0, videoEl.currentTime + 30);
-          videoEl.muted = false;
-          log.textContent = "تم تقديم 30 ثانية وفك الكتم.";
-          return;
-        }
-        if (!ytReady || !ytPlayer) return;
-        ytPlayer.unMute();
-        ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + 30), true);
-        log.textContent = "تمت محاولة تجاوز الإعلان (تقديم 30 ثانية وفك الكتم؛ تخطي الإعلان الرسمي محظور من يوتيوب).";
-      } else if (cmd.type === "load_video") {
-        const raw = (cmd.url || "").trim();
-        const ytId = extractYTId(raw);
-        if (ytId) {
-          ensureYouTubePlayer(ytId);
-          log.textContent = "تم تشغيل فيديو YouTube: " + ytId;
-        } else if (isDirectVideoUrl(raw)) {
-          playDirectVideo(raw);
-          log.textContent = "تم تشغيل فيديو مباشر على الشاشة.";
-        } else {
-          log.textContent = "الرابط غير مدعوم. أرسل رابط YouTube أو ملف .mp4/.webm.";
-        }
+    function ensureYT(videoId) {
+      switchMode("yt");
+      if (window.YT?.Player) {
+        if (!ytPlayer) {
+          ytPlayer = new YT.Player("ytPlayer", {
+            videoId,
+            playerVars: { rel: 0, playsinline: 1, origin: location.origin },
+            events: { onReady: () => { ytReady = true; ytPlayer.playVideo(); } }
+          });
+        } else if (ytReady) ytPlayer.loadVideoById(videoId);
+      } else if (!ytApiRequested) {
+        ytApiRequested = true;
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(s);
+        window.onYouTubeIframeAPIReady = () => ensureYT(videoId);
       }
     }
 
-    // --- وضع الريموت ---
-    function enterRemote() {
-      role = "remote";
-      cleanupConnections();
-      setStatus(false, "أدخل رمز التلفزيون");
-      showScreen("screen-remote");
+    function extractYTId(url) {
+      const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(url) ? url : null);
     }
+
+    function playUrl(url) {
+      openTVApp("player");
+      const log = document.getElementById("tvLog");
+      const ytId = extractYTId(url);
+      if (ytId) {
+        ensureYT(ytId);
+        log.textContent = "تشغيل يوتيوب (قد تظهر إعلانات من يوتيوب).";
+      } else {
+        switchMode("direct");
+        const v = document.getElementById("directVideo");
+        if (v.src !== url) v.src = url;
+        v.play().catch(() => {});
+        log.textContent = "تشغيل مباشر بدون إعلانات.";
+      }
+    }
+
+    async function toggleFullscreen(fromRemote = false) {
+      const wrap = document.getElementById("playerWrap");
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      try {
+        if (fsEl) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else await (wrap.requestFullscreen || wrap.webkitRequestFullscreen).call(wrap);
+      } catch {
+        document.getElementById("tvLog").textContent = fromRemote
+          ? "المتصفح منع ملء الشاشة عن بُعد؛ اضغط زر ملء الشاشة على التلفزيون."
+          : "تعذر ملء الشاشة.";
+      }
+    }
+
+    function handleCmd(cmd) {
+      if (!cmd?.type) return;
+      const v = document.getElementById("directVideo");
+      const log = document.getElementById("tvLog");
+
+      if (cmd.type === "load_video") return playUrl(cmd.url);
+      if (cmd.type === "toggle_fullscreen") return toggleFullscreen(true);
+
+      if (mode === "direct") {
+        if (cmd.type === "toggle_play") v.paused ? v.play().catch(() => {}) : v.pause();
+        if (cmd.type === "toggle_mute") v.muted = !v.muted;
+        if (cmd.type === "seek") v.currentTime = Math.max(0, v.currentTime + Number(cmd.delta || 0));
+        log.textContent = "تم تنفيذ الأمر: " + cmd.type;
+      } else if (ytReady && ytPlayer) {
+        if (cmd.type === "toggle_play") {
+          ytPlayer.getPlayerState() === YT.PlayerState.PLAYING ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
+        }
+        if (cmd.type === "toggle_mute") ytPlayer.isMuted() ? ytPlayer.unMute() : ytPlayer.mute();
+        if (cmd.type === "seek") ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + Number(cmd.delta || 0)), true);
+        log.textContent = "تم تنفيذ الأمر على يوتيوب: " + cmd.type;
+      }
+    }
+
+    function enterRemote() { cleanup(); setStatus(false, "أدخل الرمز"); renderFavorites(); showScreen("screen-remote"); }
 
     function connectRemote() {
       const code = document.getElementById("remoteCodeInput").value.trim().toUpperCase();
-      if (code.length !== 6) {
-        document.getElementById("remoteLog").textContent = "الرمز يجب أن يكون 6 حروف وأرقام.";
-        return;
-      }
-
-      cleanupConnections();
+      if (code.length !== 6) return (document.getElementById("remoteLog").textContent = "الرمز 6 خانات.");
+      cleanup();
       tvCode = code;
-      setupBroadcast(code, () => {});
+      bc = new BroadcastChannel(PREFIX + code);
       setStatus(true, "مرتبط بـ " + code);
-      document.getElementById("remoteLog").textContent = "جاري الاتصال عبر PeerJS + القناة المحلية...";
-
       if (typeof Peer !== "undefined") {
         peer = new Peer();
-        peer.on("open", () => {
-          conn = peer.connect(PREFIX + code);
-          conn.on("open", () => {
-            setStatus(true, "متصل بـ " + code);
-            document.getElementById("remoteLog").textContent = "تم الاتصال بالتلفزيون!";
-          });
-        });
+        peer.on("open", () => { conn = peer.connect(PREFIX + code); });
       }
-    }
-
-    async function pasteUrl() {
-      try {
-        const text = await navigator.clipboard.readText();
-        if (text) document.getElementById("ytUrlInput").value = text.trim();
-      } catch {
-        document.getElementById("remoteLog").textContent = "الصق الرابط يدوياً في الحقل.";
-      }
-    }
-
-    function renderHistory() {
-      const box = document.getElementById("historyList");
-      box.innerHTML = "";
-      recentUrls.forEach((url) => {
-        const item = document.createElement("div");
-        item.className = "history-item";
-        const span = document.createElement("span");
-        span.textContent = url;
-        const btn = document.createElement("button");
-        btn.className = "btn";
-        btn.style.padding = "6px 10px";
-        btn.style.fontSize = "0.82rem";
-        btn.textContent = "إرسال";
-        btn.onclick = () => sendCmd({ type: "load_video", url });
-        item.append(span, btn);
-        box.appendChild(item);
-      });
     }
 
     function sendCmd(payload) {
-      if (!tvCode) {
-        document.getElementById("remoteLog").textContent = "اكتب رمز التلفزيون واضغط اتصال أولاً.";
-        return;
-      }
-      if (conn && conn.open) conn.send(payload);
+      if (!tvCode) return (document.getElementById("remoteLog").textContent = "اتصل أولاً بالرمز.");
+      if (conn?.open) conn.send(payload);
       if (bc) bc.postMessage(payload);
-      document.getElementById("remoteLog").textContent = "تم إرسال الأمر: " + payload.type;
+      document.getElementById("remoteLog").textContent = "تم إرسال: " + payload.type;
     }
 
-    function sendVideo() {
-      const url = document.getElementById("ytUrlInput").value.trim();
+    function renderFavorites() {
+      const box = document.getElementById("favoritesList");
+      box.innerHTML = "";
+      favorites.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `<div class="list-meta"><div class="list-title">${item.title}</div><div class="list-url">${item.url}</div></div>`;
+        const playBtn = document.createElement("button");
+        playBtn.className = "btn primary";
+        playBtn.textContent = "تشغيل";
+        playBtn.onclick = () => sendCmd({ type: "load_video", url: item.url });
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = () => {
+          favorites.splice(idx, 1);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+          renderFavorites();
+        };
+        row.append(playBtn, delBtn);
+        box.appendChild(row);
+      });
+    }
+
+    function sendAndSaveVideo() {
+      const url = document.getElementById("urlInput").value.trim();
       if (!url) return;
-      if (!recentUrls.includes(url)) {
-        recentUrls.unshift(url);
-        if (recentUrls.length > 5) recentUrls.pop();
-        renderHistory();
-      }
+      const title = document.getElementById("titleInput").value.trim() || "فيديو محفوظ";
+      favorites = [{ title, url }, ...favorites.filter(x => x.url !== url)].slice(0, 12);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+      renderFavorites();
       sendCmd({ type: "load_video", url });
     }
   </script>
