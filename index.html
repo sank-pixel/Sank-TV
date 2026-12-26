@@ -13,7 +13,6 @@
       --text: #f3f6fb;
       --muted: #9aa6b8;
       --accent: #3ea6ff;
-      --accent-2: #ff3d57;
       --ok: #22c55e;
       --border: rgba(255, 255, 255, 0.1);
     }
@@ -103,8 +102,16 @@
       position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
       border-radius: 22px; overflow: hidden; border: 1px solid var(--border);
     }
-    .player-wrap:fullscreen, .player-wrap:-webkit-full-screen {
-      width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; border: 0;
+    .player-wrap:fullscreen,
+    .player-wrap:-webkit-full-screen {
+      width: 100vw !important; height: 100vh !important; max-width: none !important;
+      aspect-ratio: auto !important; border-radius: 0 !important; border: 0 !important;
+      background: #000;
+    }
+    .player-wrap.pseudo-fs {
+      position: fixed !important; inset: 0 !important; width: 100vw !important;
+      height: 100vh !important; z-index: 9999 !important; border-radius: 0 !important;
+      border: 0 !important; aspect-ratio: auto !important; background: #000;
     }
     .player-wrap iframe, .player-wrap > div, .player-wrap video {
       width: 100% !important; height: 100% !important; border: 0; object-fit: contain;
@@ -196,7 +203,7 @@
       <div class="row">
         <button class="btn" onclick="openTVApp('home')">رجوع</button>
         <button class="btn" onclick="openTVApp('pair')">الرمز: <span id="tvCodePlayer">------</span></button>
-        <button id="tvFsBtn" class="btn primary" onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
+        <button id="tvFsBtn" class="btn primary" onclick="toggleFullscreen(false)">⛶ ملء الشاشة</button>
       </div>
       <div id="playerWrap" class="player-wrap">
         <video id="directVideo" controls playsinline></video>
@@ -244,7 +251,7 @@
 
     let tvCode = "", peer = null, conn = null, bc = null;
     let ytPlayer = null, ytReady = false, ytApiRequested = false;
-    let mode = "direct"; // "direct" | "yt"
+    let mode = "direct";
     let favorites = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
     function showScreen(id) {
@@ -353,18 +360,61 @@
       }
     }
 
+    function getFsEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function isPseudoFs() {
+      return Boolean(document.getElementById("playerWrap")?.classList.contains("pseudo-fs"));
+    }
+
+    function syncFsButton() {
+      const btn = document.getElementById("tvFsBtn");
+      if (!btn) return;
+      btn.textContent = (getFsEl() || isPseudoFs()) ? "🗗 تصغير الشاشة" : "⛶ ملء الشاشة";
+    }
+
     async function toggleFullscreen(fromRemote = false) {
       const wrap = document.getElementById("playerWrap");
-      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      try {
-        if (fsEl) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-        else await (wrap.requestFullscreen || wrap.webkitRequestFullscreen).call(wrap);
-      } catch {
-        document.getElementById("tvLog").textContent = fromRemote
-          ? "المتصفح منع ملء الشاشة عن بُعد؛ اضغط زر ملء الشاشة على التلفزيون."
-          : "تعذر ملء الشاشة.";
+      const log = document.getElementById("tvLog");
+      if (!wrap) return;
+
+      if (getFsEl() || isPseudoFs()) {
+        wrap.classList.remove("pseudo-fs");
+        try {
+          if (getFsEl()) {
+            await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+          }
+          if (log) log.textContent = "تم تصغير الشاشة.";
+        } catch {
+          if (log) log.textContent = "تم تصغير الشاشة (وضع داخلي).";
+        }
+        syncFsButton();
+        return;
       }
+
+      try {
+        const target = mode === "direct" ? document.getElementById("directVideo") : wrap;
+        const req = target?.requestFullscreen || target?.webkitRequestFullscreen;
+        if (req) {
+          await req.call(target, { navigationUI: "hide" }).catch(() => req.call(target));
+          if (log) log.textContent = "تم تكبير الشاشة.";
+          syncFsButton();
+          return;
+        }
+      } catch (_) {}
+
+      wrap.classList.add("pseudo-fs");
+      if (log) {
+        log.textContent = fromRemote
+          ? "تم تكبير الشاشة داخلياً (المتصفح قيّد التكبير الحقيقي من الريموت)."
+          : "تم تكبير الشاشة داخلياً.";
+      }
+      syncFsButton();
     }
+
+    document.addEventListener("fullscreenchange", syncFsButton);
+    document.addEventListener("webkitfullscreenchange", syncFsButton);
 
     function handleCmd(cmd) {
       if (!cmd?.type) return;
