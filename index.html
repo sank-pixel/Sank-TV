@@ -348,7 +348,7 @@
         <p class="hint">أدخل رمز التلفزيون (6 حروف وأرقام) ثم أرسل رابط الفيديو.</p>
 
         <div class="row">
-          <input id="remoteCodeInput" class="code-input" maxlength="6" placeholder="PQ8NMA" />
+          <input id="remoteCodeInput" class="code-input" maxlength="6" autocapitalize="characters" placeholder="PQ8NMA" />
           <button class="btn primary" onclick="connectRemote()">اتصال</button>
         </div>
 
@@ -362,10 +362,11 @@
           <button class="btn remote-btn wide" onclick="sendCmd({ type: 'toggle_play' })">▶ / ⏸ تشغيل وإيقاف</button>
           <button class="btn remote-btn" onclick="sendCmd({ type: 'seek', delta: -5 })">⏪ -5 ثواني</button>
           <button class="btn remote-btn" onclick="sendCmd({ type: 'seek', delta: 5 })">⏩ +5 ثواني</button>
-          <button class="btn remote-btn wide" onclick="sendCmd({ type: 'toggle_mute' })">🔇 كتم / إلغاء الكتم</button>
+          <button class="btn remote-btn" onclick="sendCmd({ type: 'toggle_mute' })">🔇 كتم / إلغاء الكتم</button>
+          <button class="btn remote-btn" onclick="sendCmd({ type: 'skip_ad_try' })">⏭ تخطي إعلان (محاولة)</button>
         </div>
 
-        <p id="remoteLog" class="hint">جاهز لإرسال الأوامر والروابط.</p>
+        <p id="remoteLog" class="hint">ملاحظة: يوتيوب يمنع تخطي الإعلانات برمجياً؛ زر التخطي يحاول تقديم 30 ثانية وفك الكتم.</p>
 
         <div id="historyList" class="history"></div>
       </div>
@@ -470,7 +471,10 @@
             }
           });
         } else if (ytReady && videoId && typeof ytPlayer.loadVideoById === "function") {
-          ytPlayer.loadVideoById(videoId);
+          const currentData = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+          if (!currentData || currentData.video_id !== videoId) {
+            ytPlayer.loadVideoById(videoId);
+          }
         }
         return;
       }
@@ -492,7 +496,7 @@
     function playDirectVideo(url) {
       switchPlayerMode("direct");
       const videoEl = document.getElementById("directVideo");
-      videoEl.src = url;
+      if (videoEl.src !== url) videoEl.src = url;
       videoEl.play().catch(() => {});
     }
 
@@ -529,7 +533,7 @@
       if (app === "pair") showScreen("screen-tv-pair");
       if (app === "youtube") {
         showScreen("screen-tv-yt");
-        if (activeMode === "yt") ensureYouTubePlayer(pendingVideoId);
+        if (activeMode === "yt" && !ytPlayer) ensureYouTubePlayer(pendingVideoId);
       }
     }
 
@@ -563,7 +567,9 @@
 
     function handleTVCommand(cmd) {
       if (!cmd || !cmd.type) return;
-      openTVApp("youtube");
+      if (!document.getElementById("screen-tv-yt").classList.contains("active")) {
+        openTVApp("youtube");
+      }
       const log = document.getElementById("ytCmdLog");
       const videoEl = document.getElementById("directVideo");
 
@@ -608,6 +614,17 @@
         const nextTime = Math.max(0, ytPlayer.getCurrentTime() + delta);
         ytPlayer.seekTo(nextTime, true);
         log.textContent = `أمر من الريموت: ${delta > 0 ? "+" : ""}${delta} ثواني`;
+      } else if (cmd.type === "skip_ad_try") {
+        if (activeMode === "direct") {
+          videoEl.currentTime = Math.max(0, videoEl.currentTime + 30);
+          videoEl.muted = false;
+          log.textContent = "تم تقديم 30 ثانية وفك الكتم.";
+          return;
+        }
+        if (!ytReady || !ytPlayer) return;
+        ytPlayer.unMute();
+        ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + 30), true);
+        log.textContent = "تمت محاولة تجاوز الإعلان (تقديم 30 ثانية وفك الكتم؛ تخطي الإعلان الرسمي محظور من يوتيوب).";
       } else if (cmd.type === "load_video") {
         const raw = (cmd.url || "").trim();
         const ytId = extractYTId(raw);
