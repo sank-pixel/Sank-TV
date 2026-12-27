@@ -14,6 +14,7 @@
       --muted: #9aa6b8;
       --accent: #3ea6ff;
       --ok: #22c55e;
+      --warn: #f59e0b;
       --border: rgba(255, 255, 255, 0.1);
     }
 
@@ -115,6 +116,38 @@
       width: 100% !important; height: 100% !important; border: 0; object-fit: contain;
     }
 
+    .cache-banner {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 15;
+      background: rgba(11, 14, 20, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .scrub-hud {
+      position: absolute;
+      inset: auto 0 24px 0;
+      margin: 0 auto;
+      width: fit-content;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.9);
+      border: 1px solid rgba(62, 166, 255, 0.6);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: none;
+      pointer-events: none;
+    }
+    .scrub-hud.active { display: block; }
+
     #tvCursor {
       position: fixed;
       top: 50%;
@@ -158,19 +191,19 @@
 
     .three-btns {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
 
     .three-btns .btn {
-      padding: 16px 8px;
-      font-size: 1.05rem;
+      padding: 14px 6px;
+      font-size: 0.96rem;
       font-weight: 700;
       border-radius: 16px;
       text-align: center;
     }
 
-    body.remote-fs .three-btns .btn { padding: 20px 10px; font-size: 1.15rem; }
+    body.remote-fs .three-btns .btn { padding: 18px 8px; font-size: 1.05rem; }
 
     .touchpad {
       flex: 1;
@@ -190,7 +223,10 @@
       position: relative;
       overflow: hidden;
     }
-    .touchpad:active { border-color: var(--accent); background: #182234; }
+    .touchpad:active, .touchpad.scrubbing {
+      border-color: var(--warn);
+      background: linear-gradient(180deg, #261f12 0%, #16130e 100%);
+    }
     .touchpad-icon { font-size: 2.2rem; margin-bottom: 8px; opacity: 0.85; }
     .touchpad-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
     .hint { color: var(--muted); font-size: 0.86rem; line-height: 1.45; margin: 0; }
@@ -215,12 +251,12 @@
         <button class="card" onclick="enterTV()">
           <span class="badge">TV</span>
           <h3>تلفزيون (TV)</h3>
-          <p>يعرض المشغّل ومؤشر الماوس اللاسلكي ورمز الربط.</p>
+          <p>يعرض المشغّل المؤقت ومؤشر الماوس اللاسلكي ورمز الربط.</p>
         </button>
         <button class="card" onclick="enterRemote()">
           <span class="badge blue">Touchpad</span>
           <h3>ريموت (Remote)</h3>
-          <p>لوح لمسي مثل اللابتوب مع 3 أزرار أساسية ووضع ملء الريموت.</p>
+          <p>لوح لمسي مع تكبير شاشة التلفزيون وسحب التايم لاين بضغطتين مطولة.</p>
         </button>
       </div>
     </section>
@@ -234,9 +270,9 @@
       <h2 class="hero-title">تطبيقات التلفزيون</h2>
       <div class="grid-2">
         <button class="card" onclick="openTVApp('player')">
-          <span class="badge">أساسي</span>
+          <span class="badge">كاش مؤقت</span>
           <h3>المشغّل العائلي</h3>
-          <p>تشغيل الروابط المباشرة بدون إعلانات أو روابط يوتيوب.</p>
+          <p>يحفظ الفيديو مؤقتاً في الكاش المحلي ويشغّله بدون إعلانات أو روابط خارجية.</p>
         </button>
         <button class="card" onclick="openTVApp('pair')">
           <span class="badge blue">ربط</span>
@@ -268,15 +304,18 @@
         <button class="btn" onclick="openTVApp('home')">رجوع</button>
         <button class="btn" onclick="openTVApp('pair')">الرمز: <span id="tvCodePlayer">------</span></button>
         <button id="tvFsBtn" class="btn primary" onclick="toggleFullscreen(false)">⛶ ملء الشاشة</button>
+        <button class="btn" onclick="clearTempCache()">🗑️ مسح الكاش</button>
       </div>
       <div id="playerWrap" class="player-wrap">
+        <div id="cacheBanner" class="cache-banner">الكاش: جاهز</div>
+        <div id="scrubHud" class="scrub-hud">⏱️ 00:00</div>
         <video id="directVideo" controls playsinline></video>
         <div id="ytPlayer" style="display:none;"></div>
       </div>
       <p id="tvLog" class="hint" style="margin-top:10px;">جاهز لاستقبال الأوامر وحركة المؤشر من الريموت.</p>
     </section>
 
-    <!-- الريموت (3 أزرار + لوح لمسي + ملء الريموت) -->
+    <!-- الريموت -->
     <section id="screen-remote" class="screen">
       <div class="remote-layout">
         <div class="remote-setup">
@@ -288,23 +327,24 @@
           </div>
 
           <div class="row" style="margin-bottom:0;">
-            <input id="urlInput" style="flex:1; min-width:160px;" placeholder="رابط فيديو .mp4 أو يوتيوب" />
-            <button class="btn primary" onclick="sendVideo()">تشغيل</button>
+            <input id="urlInput" style="flex:1; min-width:160px;" placeholder="رابط فيديو .mp4 أو يوتيوب (يُحفظ مؤقتاً)" />
+            <button class="btn primary" onclick="sendVideo()">تحميل وتشغيل</button>
           </div>
         </div>
 
         <button class="btn remote-exit-btn" onclick="toggleRemoteFullscreen(false)">🗗 خروج من ملء الريموت</button>
 
         <div class="three-btns">
-          <button class="btn" onclick="sendCmd({ type: 'seek', delta: -5 })">⏪ -5 ثواني</button>
-          <button class="btn" onclick="sendCmd({ type: 'toggle_mute' })">🔇 كتم الصوت</button>
-          <button class="btn" onclick="sendCmd({ type: 'seek', delta: 5 })">⏩ +5 ثواني</button>
+          <button class="btn" onclick="sendCmd({ type: 'seek', delta: -5 })">⏪ -5 ث</button>
+          <button class="btn" onclick="sendCmd({ type: 'toggle_mute' })">🔇 كتم</button>
+          <button class="btn" onclick="sendCmd({ type: 'seek', delta: 5 })">⏩ +5 ث</button>
+          <button class="btn primary" onclick="sendCmd({ type: 'toggle_fullscreen' })">⛶ تكبير</button>
         </div>
 
         <div id="touchpad" class="touchpad">
           <div class="touchpad-icon">🖱️</div>
-          <div class="touchpad-title">لوح لمسي (Touchpad)</div>
-          <p id="remoteLog" class="hint">اسحب إصبعك لتحريك المؤشر على التلفزيون • المس لمسة سريعة للضغط</p>
+          <div id="touchpadTitle" class="touchpad-title">لوح لمسي (Touchpad)</div>
+          <p id="remoteLog" class="hint">اسحب للماوس • لمسة للضغط • ضغطتان مع التثبيت والسحب لتحريك التايم لاين</p>
         </div>
       </div>
     </section>
@@ -312,11 +352,14 @@
 
   <script>
     const PREFIX = "SANKTV_";
+    const CACHE_NAME = "sanktv-temp-cache-v1";
 
     let tvCode = "", peer = null, conn = null, bc = null;
     let ytPlayer = null, ytReady = false, ytApiRequested = false;
     let mode = "direct";
     let remoteFullscreen = false;
+    let currentBlobUrl = null;
+    let scrubBaseTime = 0;
 
     let cursorX = 0.5;
     let cursorY = 0.5;
@@ -396,6 +439,23 @@
       if (app === "player") showScreen("screen-tv-player");
     }
 
+    function setCacheBanner(text) {
+      const el = document.getElementById("cacheBanner");
+      if (el) el.textContent = text;
+    }
+
+    async function clearTempCache() {
+      try {
+        if ("caches" in window) await caches.delete(CACHE_NAME);
+      } catch {}
+      if (currentBlobUrl) {
+        URL.revokeObjectURL(currentBlobUrl);
+        currentBlobUrl = null;
+      }
+      setCacheBanner("الكاش: فارغ");
+      document.getElementById("tvLog").textContent = "تم مسح الملفات المؤقتة.";
+    }
+
     function switchMode(nextMode) {
       mode = nextMode;
       const v = document.getElementById("directVideo");
@@ -413,6 +473,7 @@
 
     function ensureYT(videoId) {
       switchMode("yt");
+      setCacheBanner("يوتيوب (تعذر التخزين المباشر بالمتصفح)");
       if (window.YT?.Player) {
         if (!ytPlayer) {
           ytPlayer = new YT.Player("ytPlayer", {
@@ -435,20 +496,51 @@
       return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(url) ? url : null);
     }
 
-    function playUrl(url) {
+    async function playUrl(url) {
       openTVApp("player");
       const log = document.getElementById("tvLog");
       const ytId = extractYTId(url);
+
       if (ytId) {
+        // محاولة كاش احتياطية إذا كان هناك مسار محلي/بروكسي يدعم CORS، وإلا الرجوع لمشغّل يوتيوب
         ensureYT(ytId);
-        log.textContent = "تم تشغيل فيديو يوتيوب.";
-      } else {
-        switchMode("direct");
-        const v = document.getElementById("directVideo");
-        if (v.src !== url) v.src = url;
-        v.play().catch(() => {});
-        log.textContent = "تم تشغيل الفيديو المباشر بدون إعلانات.";
+        log.textContent = "تم تشغيل فيديو يوتيوب (للتخزين الفعلي بصيغة MP4 بدون إعلانات يُفضّل رابط مباشر أو ملف محلي).";
+        return;
       }
+
+      switchMode("direct");
+      const v = document.getElementById("directVideo");
+
+      try {
+        setCacheBanner("الكاش: جاري التحميل المؤقت...");
+        if ("caches" in window) {
+          const cache = await caches.open(CACHE_NAME);
+          // حذف الكاش القديم قبل تخزين الفيديو الجديد
+          const keys = await cache.keys();
+          await Promise.all(keys.map(k => cache.delete(k)));
+
+          const res = await fetch(url, { mode: "cors" });
+          if (res.ok) {
+            await cache.put("temp-video", res.clone());
+            const blob = await res.blob();
+            if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+            currentBlobUrl = URL.createObjectURL(blob);
+            v.src = currentBlobUrl;
+            setCacheBanner("الكاش: محفوظ مؤقتاً (بدون إعلانات)");
+          } else {
+            throw new Error("fetch failed");
+          }
+        } else {
+          v.src = url;
+          setCacheBanner("تشغيل مباشر");
+        }
+      } catch {
+        v.src = url;
+        setCacheBanner("تشغيل مباشر (بدون كاش)");
+      }
+
+      v.play().catch(() => {});
+      log.textContent = "تم تشغيل الفيديو من الكاش المؤقت.";
     }
 
     function getFsEl() {
@@ -465,7 +557,7 @@
       btn.textContent = (getFsEl() || isPseudoFs()) ? "🗗 تصغير الشاشة" : "⛶ ملء الشاشة";
     }
 
-    async function toggleFullscreen(fromRemote = false) {
+    async function toggleFullscreen() {
       const wrap = document.getElementById("playerWrap");
       if (!wrap) return;
 
@@ -523,6 +615,20 @@
       if (!getFsEl() && remoteFullscreen) setRemoteFullscreen(false, false);
     });
 
+    function formatTime(sec) {
+      sec = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateScrubHud(active, timeSec) {
+      const hud = document.getElementById("scrubHud");
+      if (!hud) return;
+      hud.classList.toggle("active", active);
+      if (active) hud.textContent = `⏱️ ${formatTime(timeSec)}`;
+    }
+
     function handleCmd(cmd) {
       if (!cmd?.type) return;
       const v = document.getElementById("directVideo");
@@ -539,7 +645,39 @@
         triggerCursorClick();
         return;
       }
+      if (cmd.type === "toggle_fullscreen") {
+        toggleFullscreen();
+        log.textContent = "تم تبديل ملء الشاشة من الريموت.";
+        return;
+      }
       if (cmd.type === "load_video") return playUrl(cmd.url);
+
+      if (cmd.type === "scrub_start") {
+        scrubBaseTime = mode === "direct"
+          ? (v.currentTime || 0)
+          : (ytReady && ytPlayer?.getCurrentTime ? ytPlayer.getCurrentTime() : 0);
+        updateScrubHud(true, scrubBaseTime);
+        return;
+      }
+      if (cmd.type === "scrub_move") {
+        const deltaSec = Number(cmd.deltaSec || 0);
+        const targetTime = Math.max(0, scrubBaseTime + deltaSec);
+        if (mode === "direct") {
+          if (Number.isFinite(v.duration) && v.duration > 0) {
+            v.currentTime = Math.min(v.duration, targetTime);
+          } else {
+            v.currentTime = targetTime;
+          }
+        } else if (ytReady && ytPlayer?.seekTo) {
+          ytPlayer.seekTo(targetTime, false);
+        }
+        updateScrubHud(true, targetTime);
+        return;
+      }
+      if (cmd.type === "scrub_end") {
+        updateScrubHud(false, 0);
+        return;
+      }
 
       if (mode === "direct") {
         if (cmd.type === "toggle_mute") v.muted = !v.muted;
@@ -565,7 +703,7 @@
       tvCode = code;
       bc = new BroadcastChannel(PREFIX + code);
       setStatus(true, "مرتبط بـ " + code);
-      document.getElementById("remoteLog").textContent = "متصل! حرّك إصبعك على اللوح لتحريك المؤشر.";
+      document.getElementById("remoteLog").textContent = "متصل! اسحب للماوس أو اضغط مرتين وثبّت لتحريك التايم لاين.";
       if (typeof Peer !== "undefined") {
         peer = new Peer();
         peer.on("open", () => { conn = peer.connect(PREFIX + code); });
@@ -582,26 +720,69 @@
       const url = document.getElementById("urlInput").value.trim();
       if (!url) return;
       sendCmd({ type: "load_video", url });
-      document.getElementById("remoteLog").textContent = "تم إرسال الفيديو.";
+      document.getElementById("remoteLog").textContent = "تم إرسال الفيديو للكاش المؤقت.";
     }
 
     (function setupTouchpad() {
       const pad = document.getElementById("touchpad");
-      let lastX = 0, lastY = 0, startX = 0, startY = 0, moved = false, active = false;
+      const title = document.getElementById("touchpadTitle");
+      const log = document.getElementById("remoteLog");
+
+      let lastX = 0, lastY = 0, startX = 0, startY = 0;
+      let moved = false, active = false;
+      let lastTapTime = 0;
+      let scrubMode = false;
+      let scrubOriginX = 0;
+      let holdTimer = null;
+
       const SENSITIVITY = 1.6;
+      const DOUBLE_TAP_WINDOW = 340; // ms
+      const SCRUB_SECONDS_PER_WIDTH = 90; // سحب بعرض اللوح = 90 ثانية
+
+      function setScrubUI(on) {
+        scrubMode = on;
+        pad.classList.toggle("scrubbing", on);
+        title.textContent = on ? "⏱️ وضع التايم لاين (اسحب يمين/يسار)" : "لوح لمسي (Touchpad)";
+        if (on) log.textContent = "اترك إصبعك لتثبيت الموضع.";
+      }
 
       function onStart(x, y) {
+        clearTimeout(holdTimer);
         active = true;
         moved = false;
+        scrubMode = false;
         lastX = startX = x;
         lastY = startY = y;
+
+        const now = Date.now();
+        const isDoubleTap = (now - lastTapTime) <= DOUBLE_TAP_WINDOW;
+        lastTapTime = now;
+
+        if (isDoubleTap) {
+          // ننتظر مهلة قصيرة للتأكد أن المستخدم جلس ضاغطاً (ضغطة مطولة بعد الضغطتين)
+          holdTimer = setTimeout(() => {
+            if (!active) return;
+            setScrubUI(true);
+            scrubOriginX = x;
+            sendCmd({ type: "scrub_start" });
+          }, 120);
+        }
       }
 
       function onMove(x, y) {
         if (!active) return;
+        const dist = Math.hypot(x - startX, y - startY);
+        if (dist > 6) moved = true;
+
+        if (scrubMode) {
+          const dxPx = x - scrubOriginX;
+          const deltaSec = (dxPx / Math.max(1, pad.clientWidth)) * SCRUB_SECONDS_PER_WIDTH;
+          sendCmd({ type: "scrub_move", deltaSec });
+          return;
+        }
+
         const dx = (x - lastX) / pad.clientWidth * SENSITIVITY;
         const dy = (y - lastY) / pad.clientHeight * SENSITIVITY;
-        if (Math.hypot(x - startX, y - startY) > 6) moved = true;
         lastX = x;
         lastY = y;
         if (Math.abs(dx) > 0.0005 || Math.abs(dy) > 0.0005) {
@@ -610,9 +791,25 @@
       }
 
       function onEnd() {
+        clearTimeout(holdTimer);
         if (!active) return;
         active = false;
-        if (!moved) sendCmd({ type: "cursor_click" });
+
+        if (scrubMode) {
+          sendCmd({ type: "scrub_end" });
+          setScrubUI(false);
+          lastTapTime = 0;
+          return;
+        }
+
+        if (!moved) {
+          // نؤخر النقرة قليلاً كي لا تُحسب نقرة مفردة أثناء بداية ضغطتين
+          setTimeout(() => {
+            if (!active && !scrubMode && (Date.now() - lastTapTime) > DOUBLE_TAP_WINDOW * 0.85) {
+              sendCmd({ type: "cursor_click" });
+            }
+          }, 180);
+        }
       }
 
       pad.addEventListener("touchstart", (e) => {
@@ -621,11 +818,13 @@
       }, { passive: true });
 
       pad.addEventListener("touchmove", (e) => {
+        if (scrubMode) e.preventDefault();
         const t = e.touches[0];
         onMove(t.clientX, t.clientY);
-      }, { passive: true });
+      }, { passive: false });
 
       pad.addEventListener("touchend", onEnd);
+      pad.addEventListener("touchcancel", onEnd);
 
       pad.addEventListener("mousedown", (e) => onStart(e.clientX, e.clientY));
       window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
