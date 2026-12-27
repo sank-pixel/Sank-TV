@@ -15,7 +15,7 @@
       --accent: #3ea6ff;
       --ok: #22c55e;
       --warn: #f59e0b;
-      --border: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.12);
     }
 
     * { box-sizing: border-box; }
@@ -103,6 +103,7 @@
     input:focus { border-color: var(--accent); }
     .code-input { text-transform: uppercase; letter-spacing: 0.2em; font-size: 1.2rem; width: 150px; text-align: center; }
 
+    /* المشغّل وطبقات التحكم المخصصة */
     .player-wrap {
       position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
       border-radius: 22px; overflow: hidden; border: 1px solid var(--border);
@@ -112,43 +113,139 @@
       height: 100vh !important; z-index: 9990 !important; border-radius: 0 !important;
       border: 0 !important; aspect-ratio: auto !important; background: #000;
     }
-    .player-wrap iframe, .player-wrap > div, .player-wrap video {
+    .player-wrap iframe, .player-wrap > #ytPlayer, .player-wrap video {
       width: 100% !important; height: 100% !important; border: 0; object-fit: contain;
+      pointer-events: none; /* نمنع تداخل نقرات اليوتيوب الأصلية */
+    }
+
+    /* طبقة شفافة فوق الفيديو تستقبل نقرات الماوس الوهمي في وسط الشاشة */
+    .video-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    /* شريط التحكم العائم المخصص للتلفزيون */
+    .tv-hud {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      padding: 28px 20px 18px;
+      background: linear-gradient(to top, rgba(6, 10, 18, 0.95) 0%, rgba(6, 10, 18, 0.65) 60%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+    .tv-hud.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* شريط التقدم (التايم لاين) القابل للنقر */
+    .hud-timeline {
+      width: 100%;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .hud-timeline:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: var(--accent);
+    }
+    .hud-progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #60a5fa);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      direction: ltr; /* ترتيب أزرار المشغل بشكل قياسي من اليسار لليمين */
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 52px;
+      min-height: 46px;
+    }
+    .hud-btn:hover {
+      background: var(--accent);
+      color: #06101c;
+      border-color: var(--accent);
+    }
+    .hud-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1rem;
+      color: #e2e8f0;
+      padding: 0 6px;
+      user-select: none;
     }
 
     .cache-banner {
       position: absolute;
-      top: 12px;
-      right: 12px;
+      top: 14px;
+      right: 14px;
       z-index: 15;
       background: rgba(11, 14, 20, 0.85);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
+      padding: 6px 14px;
+      font-size: 0.84rem;
       color: var(--text);
       pointer-events: none;
     }
 
     .scrub-hud {
       position: absolute;
-      inset: auto 0 24px 0;
+      inset: auto 0 85px 0;
       margin: 0 auto;
       width: fit-content;
-      z-index: 20;
-      background: rgba(11, 14, 20, 0.92);
-      border: 1px solid rgba(62, 166, 255, 0.65);
+      z-index: 30;
+      background: rgba(11, 14, 20, 0.94);
+      border: 2px solid var(--accent);
       color: var(--text);
-      padding: 12px 22px;
+      padding: 12px 24px;
       border-radius: 999px;
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 700;
       display: none;
       pointer-events: none;
     }
     .scrub-hud.active { display: block; }
 
-    /* مؤشر التلفزيون الكبير والثابت بدون وميض */
+    /* مؤشر التلفزيون الكبير والثابت */
     #tvCursor {
       position: fixed;
       top: 0;
@@ -160,12 +257,12 @@
       opacity: 0;
       will-change: transform;
       transform: translate3d(50vw, 50vh, 0) translate(-6px, -6px);
-      filter: drop-shadow(0 0 10px rgba(62, 166, 255, 0.65)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+      filter: drop-shadow(0 0 10px rgba(62, 166, 255, 0.7)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
     }
     #tvCursor.visible { opacity: 1; }
     #tvCursor.clicking {
       transition: transform 0.12s ease;
-      transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-6px, -6px) scale(0.84);
+      transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-6px, -6px) scale(0.82);
     }
 
     .remote-layout {
@@ -256,7 +353,7 @@
         <button class="card" onclick="enterTV()">
           <span class="badge">TV</span>
           <h3>تلفزيون (TV)</h3>
-          <p>يعرض المشغّل المؤقت ومؤشر الماوس الكبير ورمز الربط.</p>
+          <p>يعرض المشغّل وأزرار التحكم العائمة فوق يوتيوب ومؤشر الماوس الكبير.</p>
         </button>
         <button class="card" onclick="enterRemote()">
           <span class="badge blue">Touchpad</span>
@@ -275,9 +372,9 @@
       <h2 class="hero-title">تطبيقات التلفزيون</h2>
       <div class="grid-2">
         <button class="card" onclick="openTVApp('player')">
-          <span class="badge">كاش مؤقت</span>
+          <span class="badge">واجهة ذكية</span>
           <h3>المشغّل العائلي</h3>
-          <p>يحفظ الفيديو مؤقتاً في الكاش المحلي ويشغّله بدون إعلانات أو روابط خارجية.</p>
+          <p>أزرار مخصصة فوق يوتيوب والفيديو المباشر تستجيب لمؤشر الريموت فوراً.</p>
         </button>
         <button class="card" onclick="openTVApp('pair')">
           <span class="badge blue">ربط</span>
@@ -314,10 +411,34 @@
       <div id="playerWrap" class="player-wrap">
         <div id="cacheBanner" class="cache-banner">الكاش: جاهز</div>
         <div id="scrubHud" class="scrub-hud">⏱️ 00:00</div>
-        <video id="directVideo" controls playsinline></video>
+
+        <!-- مشغلات الفيديو (بدون controls افتراضية حتى لا تظهر دوائر مزعجة) -->
+        <video id="directVideo" playsinline></video>
         <div id="ytPlayer" style="display:none;"></div>
+
+        <!-- طبقة شفافة فوق الفيديو تستقبل النقرات للتشغيل/الإيقاف -->
+        <div id="videoShield" class="video-shield" onclick="togglePlayPause()"></div>
+
+        <!-- شريط الأزرار المخصص فوق يوتيوب والفيديو المباشر -->
+        <div id="tvHud" class="tv-hud visible">
+          <div id="hudTimeline" class="hud-timeline" onclick="seekFromTimeline(event)">
+            <div id="hudProgress" class="hud-progress"></div>
+          </div>
+          <div class="hud-controls">
+            <div class="hud-group">
+              <button id="hudPlayBtn" class="hud-btn" onclick="togglePlayPause()">⏯️</button>
+              <button class="hud-btn" onclick="seekRelative(-5)">⏪ 5s</button>
+              <button class="hud-btn" onclick="seekRelative(5)">5s ⏩</button>
+              <button id="hudMuteBtn" class="hud-btn" onclick="toggleMutePlayer()">🔊</button>
+              <span id="hudTimeText" class="hud-time">00:00 / 00:00</span>
+            </div>
+            <div class="hud-group">
+              <button class="hud-btn" onclick="toggleFullscreen()">⛶ تكبير</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <p id="tvLog" class="hint" style="margin-top:10px;">جاهز لاستقبال الأوامر وحركة المؤشر من الريموت.</p>
+      <p id="tvLog" class="hint" style="margin-top:10px;">حرّك الماوس لإظهار شريط التحكم فوق الفيديو.</p>
     </section>
 
     <!-- الريموت -->
@@ -332,8 +453,8 @@
           </div>
 
           <div class="row" style="margin-bottom:0;">
-            <input id="urlInput" style="flex:1; min-width:160px;" placeholder="رابط فيديو .mp4 أو يوتيوب (يُحفظ مؤقتاً)" />
-            <button class="btn primary" onclick="sendVideo()">تحميل وتشغيل</button>
+            <input id="urlInput" style="flex:1; min-width:160px;" placeholder="رابط فيديو .mp4 أو يوتيوب" />
+            <button class="btn primary" onclick="sendVideo()">تشغيل</button>
           </div>
         </div>
 
@@ -369,6 +490,7 @@
     let cursorX = 0.5;
     let cursorY = 0.5;
     let cursorRaf = null;
+    let hudHideTimer = null;
 
     function showScreen(id) {
       if (id !== "screen-remote" && remoteFullscreen) setRemoteFullscreen(false, false);
@@ -398,21 +520,42 @@
 
     function goHome() { cleanup(); setStatus(false, "غير متصل"); showScreen("screen-home"); }
 
+    /* إظهار شريط الأزرار المخصص عند حركة الماوس وإخفاؤه تلقائياً */
+    function wakeTvHud() {
+      const hud = document.getElementById("tvHud");
+      if (!hud) return;
+      hud.classList.add("visible");
+      clearTimeout(hudHideTimer);
+      hudHideTimer = setTimeout(() => {
+        hud.classList.remove("visible");
+      }, 3800);
+    }
+
     function updateCursorUI() {
       const cur = document.getElementById("tvCursor");
       cur.classList.add("visible");
+      wakeTvHud();
+
       if (cursorRaf) return;
       cursorRaf = requestAnimationFrame(() => {
         cursorRaf = null;
-        const x = (cursorX * window.innerWidth).toFixed(1) + "px";
-        const y = (cursorY * window.innerHeight).toFixed(1) + "px";
+        const px = cursorX * window.innerWidth;
+        const py = cursorY * window.innerHeight;
+        const x = px.toFixed(1) + "px";
+        const y = py.toFixed(1) + "px";
         cur.style.setProperty("--cx", x);
         cur.style.setProperty("--cy", y);
         cur.style.transform = `translate3d(${x}, ${y}, 0) translate(-6px, -6px)`;
+
+        // تمييز الأزرار بصرياً عندما يمر فوقها المؤشر الوهمي
+        document.querySelectorAll(".hud-btn.virtual-hover").forEach(b => b.classList.remove("virtual-hover"));
+        const hovered = document.elementFromPoint(px, py)?.closest(".hud-btn");
+        if (hovered) hovered.classList.add("virtual-hover");
       });
     }
 
     function triggerCursorClick() {
+      wakeTvHud();
       const cur = document.getElementById("tvCursor");
       cur.classList.add("clicking");
       setTimeout(() => cur.classList.remove("clicking"), 140);
@@ -420,11 +563,114 @@
       const x = cursorX * window.innerWidth;
       const y = cursorY * window.innerHeight;
       const el = document.elementFromPoint(x, y);
-      if (el) {
-        el.focus?.();
-        el.click?.();
+      if (!el) return;
+
+      // 1. إذا ضغط المؤشر على شريط التايم لاين المخصص
+      const timeline = el.closest("#hudTimeline");
+      if (timeline) {
+        const rect = timeline.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (x - rect.left) / Math.max(1, rect.width)));
+        seekToRatio(ratio);
+        return;
+      }
+
+      // 2. إذا ضغط المؤشر على أي زر في الواجهة أو الشريط العائم
+      const clickable = el.closest("button, a, .card, input, [role='button']");
+      if (clickable) {
+        clickable.focus?.();
+        clickable.click?.();
+        return;
+      }
+
+      // 3. إذا ضغط في منتصف شاشة الفيديو
+      if (el.id === "videoShield" || el.closest("#playerWrap")) {
+        togglePlayPause();
       }
     }
+
+    /* دوال التحكم الموحدة لليوتيوب والفيديو المباشر */
+    function togglePlayPause() {
+      wakeTvHud();
+      const v = document.getElementById("directVideo");
+      if (mode === "direct" && v) {
+        if (v.paused) v.play().catch(() => {});
+        else v.pause();
+      } else if (ytReady && ytPlayer) {
+        const state = ytPlayer.getPlayerState?.();
+        if (state === 1) ytPlayer.pauseVideo();
+        else ytPlayer.playVideo();
+      }
+      syncHudState();
+    }
+
+    function toggleMutePlayer() {
+      wakeTvHud();
+      const v = document.getElementById("directVideo");
+      if (mode === "direct" && v) {
+        v.muted = !v.muted;
+      } else if (ytReady && ytPlayer) {
+        ytPlayer.isMuted() ? ytPlayer.unMute() : ytPlayer.mute();
+      }
+      syncHudState();
+    }
+
+    function seekRelative(delta) {
+      wakeTvHud();
+      const v = document.getElementById("directVideo");
+      if (mode === "direct" && v) {
+        v.currentTime = Math.max(0, (v.currentTime || 0) + Number(delta || 0));
+      } else if (ytReady && ytPlayer) {
+        ytPlayer.seekTo(Math.max(0, (ytPlayer.getCurrentTime?.() || 0) + Number(delta || 0)), true);
+      }
+      syncHudState();
+    }
+
+    function seekToRatio(ratio) {
+      wakeTvHud();
+      const v = document.getElementById("directVideo");
+      if (mode === "direct" && v && Number.isFinite(v.duration) && v.duration > 0) {
+        v.currentTime = ratio * v.duration;
+      } else if (ytReady && ytPlayer?.getDuration) {
+        const dur = ytPlayer.getDuration();
+        if (dur > 0) ytPlayer.seekTo(ratio * dur, true);
+      }
+      syncHudState();
+    }
+
+    function seekFromTimeline(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      seekToRatio(ratio);
+    }
+
+    function syncHudState() {
+      const v = document.getElementById("directVideo");
+      const playBtn = document.getElementById("hudPlayBtn");
+      const muteBtn = document.getElementById("hudMuteBtn");
+      const progress = document.getElementById("hudProgress");
+      const timeText = document.getElementById("hudTimeText");
+
+      let cur = 0, dur = 0, isPaused = true, isMuted = false;
+
+      if (mode === "direct" && v) {
+        cur = v.currentTime || 0;
+        dur = Number.isFinite(v.duration) ? v.duration : 0;
+        isPaused = v.paused;
+        isMuted = v.muted;
+      } else if (ytReady && ytPlayer) {
+        cur = ytPlayer.getCurrentTime?.() || 0;
+        dur = ytPlayer.getDuration?.() || 0;
+        isPaused = ytPlayer.getPlayerState?.() !== 1;
+        isMuted = ytPlayer.isMuted?.() || false;
+      }
+
+      if (playBtn) playBtn.textContent = isPaused ? "▶️" : "⏸️";
+      if (muteBtn) muteBtn.textContent = isMuted ? "🔇" : "🔊";
+      if (progress) progress.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : "0%";
+      if (timeText) timeText.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+    }
+
+    setInterval(syncHudState, 500);
 
     function enterTV() {
       cleanup();
@@ -453,7 +699,10 @@
     function openTVApp(app) {
       if (app === "home") showScreen("screen-tv");
       if (app === "pair") showScreen("screen-tv-pair");
-      if (app === "player") showScreen("screen-tv-player");
+      if (app === "player") {
+        showScreen("screen-tv-player");
+        wakeTvHud();
+      }
     }
 
     function setCacheBanner(text) {
@@ -490,15 +739,28 @@
 
     function ensureYT(videoId) {
       switchMode("yt");
-      setCacheBanner("يوتيوب (تعذر التخزين المباشر بالمتصفح)");
+      setCacheBanner("يوتيوب + أزرار تحكم مخصصة");
       if (window.YT?.Player) {
         if (!ytPlayer) {
           ytPlayer = new YT.Player("ytPlayer", {
             videoId,
-            playerVars: { rel: 0, playsinline: 1, origin: location.origin },
-            events: { onReady: () => { ytReady = true; ytPlayer.playVideo(); } }
+            playerVars: {
+              rel: 0,
+              playsinline: 1,
+              controls: 0, // إخفاء أزرار يوتيوب الأصلية لمنع التعارض
+              disablekb: 1,
+              modestbranding: 1,
+              origin: location.origin
+            },
+            events: {
+              onReady: () => { ytReady = true; ytPlayer.playVideo(); wakeTvHud(); },
+              onStateChange: syncHudState
+            }
           });
-        } else if (ytReady) ytPlayer.loadVideoById(videoId);
+        } else if (ytReady) {
+          ytPlayer.loadVideoById(videoId);
+          wakeTvHud();
+        }
       } else if (!ytApiRequested) {
         ytApiRequested = true;
         const s = document.createElement("script");
@@ -520,7 +782,7 @@
 
       if (ytId) {
         ensureYT(ytId);
-        log.textContent = "تم تشغيل فيديو يوتيوب (للتخزين الفعلي بصيغة MP4 بدون إعلانات يُفضّل رابط مباشر أو ملف محلي).";
+        log.textContent = "تم تشغيل فيديو يوتيوب بأزرار التحكم المخصصة.";
         return;
       }
 
@@ -555,7 +817,8 @@
       }
 
       v.play().catch(() => {});
-      log.textContent = "تم تشغيل الفيديو من الكاش المؤقت.";
+      wakeTvHud();
+      log.textContent = "تم تشغيل الفيديو.";
     }
 
     function getFsEl() {
@@ -585,11 +848,11 @@
         return;
       }
 
+      // نضع playerWrap نفسه في ملء الشاشة حتى يبقى شريط الأزرار المخصص ظاهراً فوق الفيديو
       try {
-        const target = mode === "direct" ? document.getElementById("directVideo") : wrap;
-        const req = target?.requestFullscreen || target?.webkitRequestFullscreen;
+        const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
         if (req) {
-          await req.call(target, { navigationUI: "hide" }).catch(() => req.call(target));
+          await req.call(wrap, { navigationUI: "hide" }).catch(() => req.call(wrap));
           syncFsButton();
           return;
         }
@@ -668,6 +931,7 @@
       if (cmd.type === "load_video") return playUrl(cmd.url);
 
       if (cmd.type === "scrub_start") {
+        wakeTvHud();
         scrubBaseTime = mode === "direct"
           ? (v.currentTime || 0)
           : (ytReady && ytPlayer?.getCurrentTime ? ytPlayer.getCurrentTime() : 0);
@@ -675,6 +939,7 @@
         return;
       }
       if (cmd.type === "scrub_move") {
+        wakeTvHud();
         const deltaSec = Number(cmd.deltaSec || 0);
         const targetTime = Math.max(0, scrubBaseTime + deltaSec);
         if (mode === "direct") {
@@ -687,6 +952,7 @@
           ytPlayer.seekTo(targetTime, false);
         }
         updateScrubHud(true, targetTime);
+        syncHudState();
         return;
       }
       if (cmd.type === "scrub_end") {
@@ -694,14 +960,15 @@
         return;
       }
 
-      if (mode === "direct") {
-        if (cmd.type === "toggle_mute") v.muted = !v.muted;
-        if (cmd.type === "seek") v.currentTime = Math.max(0, v.currentTime + Number(cmd.delta || 0));
-        log.textContent = "تم تنفيذ: " + cmd.type;
-      } else if (ytReady && ytPlayer) {
-        if (cmd.type === "toggle_mute") ytPlayer.isMuted() ? ytPlayer.unMute() : ytPlayer.mute();
-        if (cmd.type === "seek") ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + Number(cmd.delta || 0)), true);
-        log.textContent = "تم تنفيذ: " + cmd.type;
+      if (cmd.type === "toggle_mute") {
+        toggleMutePlayer();
+        log.textContent = "تم تبديل كتم الصوت.";
+        return;
+      }
+      if (cmd.type === "seek") {
+        seekRelative(cmd.delta);
+        log.textContent = "تم تحريك الوقت.";
+        return;
       }
     }
 
@@ -718,7 +985,7 @@
       tvCode = code;
       bc = new BroadcastChannel(PREFIX + code);
       setStatus(true, "مرتبط بـ " + code);
-      document.getElementById("remoteLog").textContent = "متصل! اسحب للماوس أو اضغط مرتين وثبّت لتحريك التايم لاين.";
+      document.getElementById("remoteLog").textContent = "متصل! حرّك المؤشر فوق الأزرار العائمة واضغط.";
       if (typeof Peer !== "undefined") {
         peer = new Peer();
         peer.on("open", () => { conn = peer.connect(PREFIX + code); });
@@ -735,7 +1002,7 @@
       const url = document.getElementById("urlInput").value.trim();
       if (!url) return;
       sendCmd({ type: "load_video", url });
-      document.getElementById("remoteLog").textContent = "تم إرسال الفيديو للكاش المؤقت.";
+      document.getElementById("remoteLog").textContent = "تم إرسال الفيديو.";
     }
 
     (function setupTouchpad() {
