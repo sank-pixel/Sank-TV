@@ -136,32 +136,37 @@
       margin: 0 auto;
       width: fit-content;
       z-index: 20;
-      background: rgba(11, 14, 20, 0.9);
-      border: 1px solid rgba(62, 166, 255, 0.6);
+      background: rgba(11, 14, 20, 0.92);
+      border: 1px solid rgba(62, 166, 255, 0.65);
       color: var(--text);
-      padding: 10px 18px;
+      padding: 12px 22px;
       border-radius: 999px;
-      font-size: 1.05rem;
+      font-size: 1.2rem;
       font-weight: 700;
       display: none;
       pointer-events: none;
     }
     .scrub-hud.active { display: block; }
 
+    /* مؤشر التلفزيون الكبير والثابت بدون وميض */
     #tvCursor {
       position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 24px;
-      height: 24px;
+      top: 0;
+      left: 0;
+      width: 48px;
+      height: 48px;
       pointer-events: none;
-      z-index: 99999;
-      display: none;
-      transform: translate(-3px, -3px);
-      transition: transform 0.04s linear;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+      z-index: 2147483647;
+      opacity: 0;
+      will-change: transform;
+      transform: translate3d(50vw, 50vh, 0) translate(-6px, -6px);
+      filter: drop-shadow(0 0 10px rgba(62, 166, 255, 0.65)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
     }
-    #tvCursor.clicking { transform: translate(-3px, -3px) scale(0.8); }
+    #tvCursor.visible { opacity: 1; }
+    #tvCursor.clicking {
+      transition: transform 0.12s ease;
+      transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-6px, -6px) scale(0.84);
+    }
 
     .remote-layout {
       max-width: 560px;
@@ -233,8 +238,8 @@
   </style>
 </head>
 <body>
-  <svg id="tvCursor" viewBox="0 0 24 24">
-    <path d="M4 2L20 12L12 14L9 22L4 2Z" fill="#3ea6ff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+  <svg id="tvCursor" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 2L20 12L12 14L9 22L4 2Z" fill="#3ea6ff" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
   </svg>
 
   <header class="topbar">
@@ -251,7 +256,7 @@
         <button class="card" onclick="enterTV()">
           <span class="badge">TV</span>
           <h3>تلفزيون (TV)</h3>
-          <p>يعرض المشغّل المؤقت ومؤشر الماوس اللاسلكي ورمز الربط.</p>
+          <p>يعرض المشغّل المؤقت ومؤشر الماوس الكبير ورمز الربط.</p>
         </button>
         <button class="card" onclick="enterRemote()">
           <span class="badge blue">Touchpad</span>
@@ -303,7 +308,7 @@
       <div class="row">
         <button class="btn" onclick="openTVApp('home')">رجوع</button>
         <button class="btn" onclick="openTVApp('pair')">الرمز: <span id="tvCodePlayer">------</span></button>
-        <button id="tvFsBtn" class="btn primary" onclick="toggleFullscreen(false)">⛶ ملء الشاشة</button>
+        <button id="tvFsBtn" class="btn primary" onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
         <button class="btn" onclick="clearTempCache()">🗑️ مسح الكاش</button>
       </div>
       <div id="playerWrap" class="player-wrap">
@@ -363,6 +368,7 @@
 
     let cursorX = 0.5;
     let cursorY = 0.5;
+    let cursorRaf = null;
 
     function showScreen(id) {
       if (id !== "screen-remote" && remoteFullscreen) setRemoteFullscreen(false, false);
@@ -383,16 +389,27 @@
     function cleanup() {
       [conn, peer, bc].forEach(x => { try { x && (x.close ? x.close() : x.destroy()); } catch {} });
       conn = peer = bc = null;
-      document.getElementById("tvCursor").style.display = "none";
+      if (cursorRaf) {
+        cancelAnimationFrame(cursorRaf);
+        cursorRaf = null;
+      }
+      document.getElementById("tvCursor").classList.remove("visible");
     }
 
     function goHome() { cleanup(); setStatus(false, "غير متصل"); showScreen("screen-home"); }
 
     function updateCursorUI() {
       const cur = document.getElementById("tvCursor");
-      cur.style.display = "block";
-      cur.style.left = (cursorX * window.innerWidth) + "px";
-      cur.style.top = (cursorY * window.innerHeight) + "px";
+      cur.classList.add("visible");
+      if (cursorRaf) return;
+      cursorRaf = requestAnimationFrame(() => {
+        cursorRaf = null;
+        const x = (cursorX * window.innerWidth).toFixed(1) + "px";
+        const y = (cursorY * window.innerHeight).toFixed(1) + "px";
+        cur.style.setProperty("--cx", x);
+        cur.style.setProperty("--cy", y);
+        cur.style.transform = `translate3d(${x}, ${y}, 0) translate(-6px, -6px)`;
+      });
     }
 
     function triggerCursorClick() {
@@ -502,7 +519,6 @@
       const ytId = extractYTId(url);
 
       if (ytId) {
-        // محاولة كاش احتياطية إذا كان هناك مسار محلي/بروكسي يدعم CORS، وإلا الرجوع لمشغّل يوتيوب
         ensureYT(ytId);
         log.textContent = "تم تشغيل فيديو يوتيوب (للتخزين الفعلي بصيغة MP4 بدون إعلانات يُفضّل رابط مباشر أو ملف محلي).";
         return;
@@ -515,7 +531,6 @@
         setCacheBanner("الكاش: جاري التحميل المؤقت...");
         if ("caches" in window) {
           const cache = await caches.open(CACHE_NAME);
-          // حذف الكاش القديم قبل تخزين الفيديو الجديد
           const keys = await cache.keys();
           await Promise.all(keys.map(k => cache.delete(k)));
 
@@ -736,8 +751,8 @@
       let holdTimer = null;
 
       const SENSITIVITY = 1.6;
-      const DOUBLE_TAP_WINDOW = 340; // ms
-      const SCRUB_SECONDS_PER_WIDTH = 90; // سحب بعرض اللوح = 90 ثانية
+      const DOUBLE_TAP_WINDOW = 340;
+      const SCRUB_SECONDS_PER_WIDTH = 90;
 
       function setScrubUI(on) {
         scrubMode = on;
@@ -759,7 +774,6 @@
         lastTapTime = now;
 
         if (isDoubleTap) {
-          // ننتظر مهلة قصيرة للتأكد أن المستخدم جلس ضاغطاً (ضغطة مطولة بعد الضغطتين)
           holdTimer = setTimeout(() => {
             if (!active) return;
             setScrubUI(true);
@@ -803,7 +817,6 @@
         }
 
         if (!moved) {
-          // نؤخر النقرة قليلاً كي لا تُحسب نقرة مفردة أثناء بداية ضغطتين
           setTimeout(() => {
             if (!active && !scrubMode && (Date.now() - lastTapTime) > DOUBLE_TAP_WINDOW * 0.85) {
               sendCmd({ type: "cursor_click" });
