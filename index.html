@@ -107,7 +107,6 @@
     input:focus { border-color: var(--accent); }
     .code-input { text-transform: uppercase; letter-spacing: 0.2em; font-size: 1.2rem; width: 150px; text-align: center; }
 
-    /* واجهة يوتيوب المرسومة داخل التلفزيون */
     .yt-hub {
       margin-top: 20px;
       background: rgba(16, 20, 30, 0.78);
@@ -173,7 +172,6 @@
       background: var(--surface-2); border: 1px solid var(--border);
     }
 
-    /* المشغّل وطبقات التحكم */
     .player-wrap {
       position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
       border-radius: 26px; overflow: hidden; border: 1px solid var(--border); direction: ltr;
@@ -259,8 +257,8 @@
       transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-6px, -6px) scale(0.82);
     }
 
-    .remote-layout { max-width: 580px; margin: 0 auto; display: flex; flex-direction: column; height: calc(100vh - 96px); min-height: 520px; gap: 10px; }
-    body.remote-fs .remote-layout { max-width: none; height: calc(100dvh - 24px); min-height: 0; }
+    .remote-layout { max-width: 580px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100vh - 96px); gap: 10px; }
+    body.remote-fs .remote-layout { max-width: none; min-height: calc(100dvh - 24px); }
     body.remote-fs .remote-setup { display: none; }
     .remote-exit-btn { display: none; align-self: flex-start; padding: 10px 14px; font-size: 0.92rem; }
     body.remote-fs .remote-exit-btn { display: inline-flex; }
@@ -277,7 +275,7 @@
     .vol-value { min-width: 46px; text-align: center; font-family: ui-monospace, monospace; font-size: 0.92rem; font-weight: 700; color: var(--accent); }
 
     .touchpad {
-      flex: 1;
+      flex: 1; min-height: 240px;
       background: linear-gradient(180deg, rgba(28, 36, 52, 0.85) 0%, rgba(12, 16, 26, 0.94) 100%);
       border: 2px dashed rgba(56, 189, 248, 0.4); border-radius: 28px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -322,12 +320,12 @@
         <button class="card" onclick="enterRemote()">
           <span class="badge blue">Touchpad</span>
           <h3>ريموت (Remote)</h3>
-          <p>لوح لمسي لتحريك الماوس على التلفزيون، مؤشر صوت، وملء الريموت.</p>
+          <p>لوح لمسي لتحريك الماوس على التلفزيون، مؤشر صوت، إرسال API، وملء الريموت.</p>
         </button>
       </div>
     </section>
 
-    <!-- شاشة التلفزيون الرئيسية (تحتوي على YouTube Hub مباشرة) -->
+    <!-- شاشة التلفزيون الرئيسية -->
     <section id="screen-tv" class="screen">
       <div class="row">
         <button class="btn" onclick="goHome()">الرئيسية</button>
@@ -336,10 +334,9 @@
         <button class="btn" onclick="openTVApp('pair')">🔗 ربط ريموت</button>
       </div>
 
-      <!-- واجهة يوتيوب المرسومة داخل التلفزيون -->
       <div class="yt-hub">
         <div class="yt-toolbar">
-          <input id="ytSearchInput" class="yt-search" placeholder="ابحث في الفيديوهات والقنوات بالماوس..." oninput="handleSearchInput()" />
+          <input id="ytSearchInput" class="yt-search" placeholder="ابحث في الفيديوهات والقنوات بالماوس..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') runOnlineSearchIfKey()" />
           <button class="btn primary" onclick="runOnlineSearchIfKey()">بحث</button>
           <button class="btn" onclick="toggleApiBox()">🔑 API</button>
         </div>
@@ -347,6 +344,7 @@
         <div id="apiBox" class="api-box">
           <input id="ytApiKeyInput" type="password" style="flex:1; min-width:190px;" placeholder="YouTube Data API v3 Key (اختياري للبحث المباشر)" />
           <button class="btn primary" onclick="saveApiKey()">حفظ المفتاح</button>
+          <button class="btn" onclick="clearApiKey()">مسح المفتاح</button>
         </div>
 
         <div class="yt-tabs">
@@ -363,6 +361,7 @@
         </div>
 
         <div id="ytResults" class="yt-grid"></div>
+        <p id="tvHubLog" class="hint" style="margin-top:12px;">جاهز — يمكنك البحث محلياً أو عبر API / Proxy أو إرسال مفتاح API من الريموت.</p>
       </div>
     </section>
 
@@ -433,10 +432,15 @@
             <button id="remoteFsBtn" class="btn" onclick="toggleRemoteFullscreen()">⛶ ملء الريموت</button>
           </div>
 
-          <div class="row" style="margin-bottom:0;">
+          <div class="row">
             <input id="urlInput" style="flex:1; min-width:160px;" placeholder="رابط فيديو .mp4 أو يوتيوب (أو أضفه لمكتبة التلفزيون)" />
             <button class="btn primary" onclick="sendVideo()">تشغيل</button>
             <button class="btn" onclick="addCustomVideoToHubRemote()">+ للمكتبة</button>
+          </div>
+
+          <div class="row" style="margin-bottom:0;">
+            <input id="remoteApiKeyInput" type="password" style="flex:1; min-width:160px;" placeholder="الصق YouTube API Key لإرساله للتلفزيون" />
+            <button class="btn" onclick="sendApiKeyToTV()">🔑 إرسال API</button>
           </div>
         </div>
 
@@ -471,6 +475,7 @@
     const CACHE_NAME = "sanktv-temp-cache-v1";
     const HUB_STORAGE_KEY = "sanktv_custom_videos_v1";
     const API_KEY_STORAGE = "sanktv_yt_api_key_v1";
+    const SEARCH_PROXY_URL = ""; // اختياري: ضع رابط Cloudflare Worker هنا مثل https://sanktv-search.example.workers.dev
 
     const DEFAULT_CHANNELS = [
       { id: "ch_minecraft", name: "Minecraft & SMP", handle: "@minecraft_hub", subs: "مكتبة محلية" },
@@ -845,15 +850,30 @@
       if (active) hud.textContent = `⏱️ ${formatTime(timeSec)}`;
     }
 
+    function applyApiKeyOnTV(key) {
+      const clean = String(key || "").trim();
+      if (clean) localStorage.setItem(API_KEY_STORAGE, clean);
+      else localStorage.removeItem(API_KEY_STORAGE);
+      const input = document.getElementById("ytApiKeyInput");
+      if (input) input.value = clean;
+      const hubLog = document.getElementById("tvHubLog");
+      const tvLog = document.getElementById("tvLog");
+      const msg = clean ? "تم حفظ مفتاح API المرسل من الريموت." : "تم مسح مفتاح API.";
+      if (hubLog) hubLog.textContent = msg;
+      if (tvLog) tvLog.textContent = msg;
+      renderHub();
+    }
+
     function handleCmd(cmd) {
       if (!cmd?.type) return;
       const v = document.getElementById("directVideo"), log = document.getElementById("tvLog");
       if (cmd.type === "cursor_move") { cursorX = Math.min(0.99, Math.max(0.01, cursorX + Number(cmd.dx || 0))); cursorY = Math.min(0.99, Math.max(0.01, cursorY + Number(cmd.dy || 0))); updateCursorUI(); return; }
       if (cmd.type === "cursor_click") { updateCursorUI(); triggerCursorClick(); return; }
       if (cmd.type === "toggle_play") { togglePlayPause(); return; }
-      if (cmd.type === "toggle_fullscreen") { toggleFullscreen(); log.textContent = "تم تبديل ملء الشاشة من الريموت."; return; }
+      if (cmd.type === "toggle_fullscreen") { toggleFullscreen(); if (log) log.textContent = "تم تبديل ملء الشاشة من الريموت."; return; }
       if (cmd.type === "set_volume") { setPlayerVolume(cmd.volume); return; }
       if (cmd.type === "load_video") return playUrl(cmd.url);
+      if (cmd.type === "set_api_key") { applyApiKeyOnTV(cmd.key); return; }
       if (cmd.type === "add_hub_video" && cmd.item) {
         customVideos.unshift(cmd.item);
         saveCustomVideos();
@@ -870,8 +890,8 @@
         updateScrubHud(true, targetTime); syncHudState(); return;
       }
       if (cmd.type === "scrub_end") { updateScrubHud(false, 0); return; }
-      if (cmd.type === "toggle_mute") { toggleMutePlayer(); log.textContent = "تم تبديل كتم الصوت."; return; }
-      if (cmd.type === "seek") { seekRelative(cmd.delta, true); log.textContent = "تم تحريك الوقت."; return; }
+      if (cmd.type === "toggle_mute") { toggleMutePlayer(); if (log) log.textContent = "تم تبديل كتم الصوت."; return; }
+      if (cmd.type === "seek") { seekRelative(cmd.delta, true); if (log) log.textContent = "تم تحريك الوقت."; return; }
     }
 
     function enterRemote() {
@@ -891,6 +911,17 @@
       if (!tvCode) return (document.getElementById("remoteLog").textContent = "اتصل أولاً برمز التلفزيون.");
       if (conn?.open) conn.send(payload);
       if (bc) bc.postMessage(payload);
+    }
+
+    function sendApiKeyToTV() {
+      const input = document.getElementById("remoteApiKeyInput");
+      const key = (input?.value || "").trim();
+      if (!key) {
+        document.getElementById("remoteLog").textContent = "الصق مفتاح API أولاً.";
+        return;
+      }
+      sendCmd({ type: "set_api_key", key });
+      document.getElementById("remoteLog").textContent = "تم إرسال مفتاح API إلى التلفزيون.";
     }
 
     function onVolumeInput(val) {
@@ -929,8 +960,10 @@
     function toggleApiBox() { document.getElementById("apiBox").classList.toggle("open"); }
     function saveApiKey() {
       const k = document.getElementById("ytApiKeyInput").value.trim();
-      localStorage.setItem(API_KEY_STORAGE, k);
-      renderHub();
+      applyApiKeyOnTV(k);
+    }
+    function clearApiKey() {
+      applyApiKeyOnTV("");
     }
 
     function switchHubTab(tab) {
@@ -960,20 +993,53 @@
 
     async function runOnlineSearchIfKey() {
       const q = document.getElementById("ytSearchInput").value.trim();
+      const hubLog = document.getElementById("tvHubLog");
+      if (!q) { renderHub(); return; }
+
       const key = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
-      if (!q || !key) { renderHub(); return; }
-      try {
-        const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);
-        const data = await res.json();
-        if (Array.isArray(data.items)) {
-          onlineVideos = data.items.map(it => ({
-            id: it.id?.videoId, title: it.snippet?.title || "فيديو يوتيوب",
-            channelId: it.snippet?.channelId || "online", channelName: it.snippet?.channelTitle || "قناة يوتيوب", duration: "YT"
-          })).filter(v => v.id);
-          hubTab = "videos"; activeChannelId = null;
-          renderHub();
+      if (key) {
+        try {
+          if (hubLog) hubLog.textContent = "جاري البحث عبر YouTube Data API...";
+          const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=10&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);
+          const data = await res.json();
+          if (Array.isArray(data.items) && data.items.length) {
+            onlineVideos = data.items.map(it => ({
+              id: it.id?.videoId,
+              title: it.snippet?.title || "فيديو يوتيوب",
+              channelId: it.snippet?.channelId || "online",
+              channelName: it.snippet?.channelTitle || "قناة يوتيوب",
+              duration: "YT"
+            })).filter(v => v.id);
+            hubTab = "videos"; activeChannelId = null;
+            renderHub();
+            if (hubLog) hubLog.textContent = `تم جلب ${onlineVideos.length} نتيجة من YouTube API.`;
+            return;
+          }
+          if (data.error?.message && hubLog) hubLog.textContent = `تعذر البحث عبر API: ${data.error.message}`;
+        } catch {
+          if (hubLog) hubLog.textContent = "فشل الاتصال بـ YouTube API، تم الرجوع للبحث المحلي.";
         }
-      } catch { renderHub(); }
+      }
+
+      if (SEARCH_PROXY_URL) {
+        try {
+          if (hubLog) hubLog.textContent = "جاري البحث عبر Proxy...";
+          const res = await fetch(`${SEARCH_PROXY_URL.replace(/\/$/, "")}/?q=${encodeURIComponent(q)}`);
+          const data = await res.json();
+          if (Array.isArray(data.items) && data.items.length) {
+            onlineVideos = data.items;
+            hubTab = "videos"; activeChannelId = null;
+            renderHub();
+            if (hubLog) hubLog.textContent = `تم جلب ${onlineVideos.length} نتيجة عبر Proxy.`;
+            return;
+          }
+        } catch {
+          if (hubLog) hubLog.textContent = "فشل الاتصال بالـ Proxy، تم عرض النتائج المحلية.";
+        }
+      } else if (!key && hubLog) {
+        hubLog.textContent = "لا يوجد مفتاح API أو Proxy؛ تم البحث في المكتبة المحلية فقط.";
+      }
+      renderHub();
     }
 
     function renderHub() {
