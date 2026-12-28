@@ -3,26 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sank TV — نظام العائلة</title>
+  <title>Sank TV — Apple TV Edition</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #141923;
-      --surface-2: #1c2433;
-      --text: #f3f6fb;
-      --muted: #9aa6b8;
-      --accent: #3ea6ff;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: #07090e;
+      --surface: rgba(24, 28, 38, 0.78);
+      --surface-2: rgba(38, 44, 60, 0.88);
+      --text: #f5f7fb;
+      --muted: #a4b0c4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --border: rgba(255, 255, 255, 0.14);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #172033 0%, var(--bg) 62%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(56, 189, 248, 0.18), transparent 55%),
+        radial-gradient(ellipse at 85% 20%, rgba(129, 140, 248, 0.14), transparent 50%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
@@ -33,80 +37,226 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
+      padding: 14px 22px;
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 14, 20, 0.85);
-      backdrop-filter: blur(12px);
+      background: rgba(7, 9, 14, 0.72);
+      backdrop-filter: blur(22px) saturate(150%);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-    .brand-dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--ok)); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.2px; }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+    }
 
     .status {
       display: inline-flex; align-items: center; gap: 8px;
-      font-size: 0.88rem; color: var(--muted); background: var(--surface);
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      font-size: 0.86rem; color: var(--muted); background: var(--surface);
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
     }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
-    .status.connected .status-dot { background: var(--ok); }
+    .status.connected .status-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
     .status.connected { color: var(--text); }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 32px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 22px 18px 40px; }
     body.remote-fs .container { max-width: none; padding: 12px; }
     .screen { display: none; }
     .screen.active { display: block; }
 
-    .hero-title { font-size: 1.9rem; margin: 0 0 8px; }
-    .hero-sub { color: var(--muted); margin: 0 0 24px; }
+    .hero-title { font-size: 2rem; margin: 0 0 8px; font-weight: 800; letter-spacing: -0.3px; }
+    .hero-sub { color: var(--muted); margin: 0 0 22px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
 
     .card {
-      background: linear-gradient(160deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border); border-radius: 24px; padding: 26px;
-      cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease;
-      text-align: right; color: var(--text);
+      background: linear-gradient(165deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--border); border-radius: 26px; padding: 26px;
+      cursor: pointer; transition: transform 0.22s cubic-bezier(.2,.8,.2,1), border-color 0.22s ease, box-shadow 0.22s ease;
+      text-align: right; color: var(--text); backdrop-filter: blur(16px);
     }
-    .card:hover { transform: translateY(-3px); border-color: rgba(62, 166, 255, 0.6); }
-    .card h3 { margin: 12px 0 6px; font-size: 1.3rem; }
+    .card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .card h3 { margin: 12px 0 6px; font-size: 1.32rem; }
     .card p { margin: 0; color: var(--muted); line-height: 1.55; }
 
     .badge {
-      display: inline-block; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
-      background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);
+      display: inline-block; font-size: 0.78rem; padding: 4px 11px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35);
     }
-    .badge.blue { background: rgba(62, 166, 255, 0.14); color: var(--accent); border-color: rgba(62, 166, 255, 0.35); }
+    .badge.blue { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: rgba(56, 189, 248, 0.38); }
 
     .btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 16px; font-size: 0.98rem; cursor: pointer;
+      border-radius: 16px; padding: 11px 16px; font-size: 0.95rem; cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+      backdrop-filter: blur(12px);
     }
-    .btn:hover { background: #263247; }
-    .btn:active { transform: scale(0.97); }
-    .btn.primary { background: var(--accent); color: #06101c; font-weight: 700; border: none; }
+    .btn:hover { background: rgba(56, 68, 92, 0.9); border-color: rgba(255,255,255,0.28); }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #60a5fa);
+      color: #05101c; font-weight: 700; border: none;
+    }
+    .btn.active-tab {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #e0f2fe;
+      font-weight: 700;
+    }
 
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
 
     .code-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2.4rem;
       letter-spacing: 0.25em; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 18px 28px; display: inline-block; user-select: all; margin: 12px 0 18px;
+      border-radius: 22px; padding: 18px 28px; display: inline-block; user-select: all; margin: 12px 0 18px;
     }
 
-    input[type="text"], input:not([type]) {
+    input[type="text"], input[type="password"], input:not([type]) {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px 13px; font-size: 0.98rem; outline: none;
+      border-radius: 16px; padding: 11px 14px; font-size: 0.96rem; outline: none;
     }
-    input[type="text"]:focus, input:not([type]):focus { border-color: var(--accent); }
+    input:focus { border-color: var(--accent); }
     .code-input { text-transform: uppercase; letter-spacing: 0.2em; font-size: 1.2rem; width: 150px; text-align: center; }
 
-    /* المشغّل وطبقات التحكم المخصصة */
+    /* واجهة يوتيوب المرسومة (Apple TV Hub) */
+    .yt-hub {
+      margin-top: 14px;
+      background: rgba(16, 20, 30, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 16px;
+      backdrop-filter: blur(16px);
+    }
+    .yt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .yt-search { flex: 1; min-width: 190px; }
+    .yt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .yt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .yt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: right;
+      color: var(--text);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .yt-card:hover {
+      transform: translateY(-4px) scale(1.015);
+      border-color: var(--accent);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+    }
+    .yt-thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #0d111a;
+      overflow: hidden;
+    }
+    .yt-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .yt-duration {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(5, 8, 14, 0.85);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+    }
+    .yt-meta { padding: 11px 13px 13px; }
+    .yt-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      margin: 0 0 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .yt-channel-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .yt-avatar {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.75rem; color: #06101c;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      flex-shrink: 0;
+    }
+
+    .channel-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      text-align: right;
+      color: var(--text);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .channel-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .channel-avatar-lg {
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.15rem; color: #06101c;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      flex-shrink: 0;
+    }
+
+    .channel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* المشغّل وطبقات التحكم */
     .player-wrap {
       position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
-      border-radius: 22px; overflow: hidden; border: 1px solid var(--border);
+      border-radius: 26px; overflow: hidden; border: 1px solid var(--border);
       direction: ltr;
     }
     .player-wrap:fullscreen, .player-wrap:-webkit-full-screen, .player-wrap.pseudo-fs {
@@ -118,198 +268,82 @@
       width: 100% !important; height: 100% !important; border: 0; object-fit: contain;
       pointer-events: none;
     }
-
-    .video-shield {
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      cursor: pointer;
-    }
+    .video-shield { position: absolute; inset: 0; z-index: 10; cursor: pointer; }
 
     .center-pulse {
-      position: absolute;
-      top: 50%;
-      left: 50%;
+      position: absolute; top: 50%; left: 50%;
       transform: translate(-50%, -50%) scale(0.7);
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      background: rgba(11, 14, 20, 0.78);
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.2rem;
-      color: #fff;
-      z-index: 28;
-      opacity: 0;
-      pointer-events: none;
+      width: 84px; height: 84px; border-radius: 50%;
+      background: rgba(7, 9, 14, 0.8); border: 2px solid rgba(255, 255, 255, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; color: #fff; z-index: 28; opacity: 0; pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
-    .center-pulse.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
+    .center-pulse.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
     .seek-pulse {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%) scale(0.85);
-      padding: 16px 22px;
-      border-radius: 999px;
-      background: rgba(11, 14, 20, 0.85);
-      border: 2px solid var(--accent);
-      color: #fff;
-      font-size: 1.35rem;
-      font-weight: 800;
-      z-index: 29;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      position: absolute; top: 50%; transform: translateY(-50%) scale(0.85);
+      padding: 16px 22px; border-radius: 999px;
+      background: rgba(7, 9, 14, 0.88); border: 2px solid var(--accent);
+      color: #fff; font-size: 1.35rem; font-weight: 800; z-index: 29;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
       direction: ltr;
     }
     .seek-pulse.left { left: 10%; }
     .seek-pulse.right { right: 10%; }
-    .seek-pulse.show {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
-    }
+    .seek-pulse.show { opacity: 1; transform: translateY(-50%) scale(1); }
 
     .tv-hud {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 25;
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 25;
       padding: 28px 20px 18px;
-      background: linear-gradient(to top, rgba(6, 10, 18, 0.95) 0%, rgba(6, 10, 18, 0.65) 60%, transparent 100%);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      opacity: 0;
-      transform: translateY(10px);
+      background: linear-gradient(to top, rgba(5, 8, 15, 0.96) 0%, rgba(5, 8, 15, 0.65) 62%, transparent 100%);
+      display: flex; flex-direction: column; gap: 12px;
+      opacity: 0; transform: translateY(10px);
       transition: opacity 0.25s ease, transform 0.25s ease;
-      pointer-events: none;
-      direction: ltr;
+      pointer-events: none; direction: ltr;
     }
-    .tv-hud.visible {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
+    .tv-hud.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
     .hud-timeline {
-      width: 100%;
-      height: 16px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      position: relative;
-      cursor: pointer;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      direction: ltr;
-    }
-    .hud-timeline:hover {
-      background: rgba(255, 255, 255, 0.3);
-      border-color: var(--accent);
+      width: 100%; height: 16px; background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px; position: relative; cursor: pointer; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16); direction: ltr;
     }
     .hud-progress {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), #60a5fa);
-      border-radius: 999px;
-      pointer-events: none;
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px; pointer-events: none;
     }
-
-    .hud-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      direction: ltr;
-    }
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .hud-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; direction: ltr; }
+    .hud-group { display: flex; align-items: center; gap: 10px; }
     .hud-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 14px;
-      padding: 10px 16px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-width: 52px;
-      min-height: 46px;
+      background: rgba(255, 255, 255, 0.13); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px; padding: 10px 16px; font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      min-width: 52px; min-height: 46px;
     }
-    .hud-btn:hover, .hud-btn.virtual-hover {
-      background: var(--accent);
-      color: #06101c;
-      border-color: var(--accent);
-    }
-    .hud-time {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1rem;
-      color: #e2e8f0;
-      padding: 0 6px;
-      user-select: none;
-    }
+    .hud-btn:hover, .hud-btn.virtual-hover { background: var(--accent); color: #05101c; border-color: var(--accent); }
+    .hud-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1rem; color: #e2e8f0; padding: 0 6px; }
 
     .cache-banner {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      z-index: 15;
-      background: rgba(11, 14, 20, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.84rem;
-      color: var(--text);
-      pointer-events: none;
-      direction: rtl;
+      position: absolute; top: 14px; right: 14px; z-index: 15;
+      background: rgba(7, 9, 14, 0.85); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; font-size: 0.84rem; pointer-events: none; direction: rtl;
     }
 
     .scrub-hud {
-      position: absolute;
-      inset: auto 0 85px 0;
-      margin: 0 auto;
-      width: fit-content;
-      z-index: 30;
-      background: rgba(11, 14, 20, 0.94);
-      border: 2px solid var(--accent);
-      color: var(--text);
-      padding: 12px 24px;
-      border-radius: 999px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      display: none;
-      pointer-events: none;
+      position: absolute; inset: auto 0 85px 0; margin: 0 auto; width: fit-content; z-index: 30;
+      background: rgba(7, 9, 14, 0.94); border: 2px solid var(--accent); color: var(--text);
+      padding: 12px 24px; border-radius: 999px; font-size: 1.25rem; font-weight: 700;
+      display: none; pointer-events: none;
     }
     .scrub-hud.active { display: block; }
 
     #tvCursor {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 48px;
-      height: 48px;
-      pointer-events: none;
-      z-index: 2147483647;
-      opacity: 0;
-      will-change: transform;
+      position: fixed; top: 0; left: 0; width: 48px; height: 48px; pointer-events: none;
+      z-index: 2147483647; opacity: 0; will-change: transform;
       transform: translate3d(50vw, 50vh, 0) translate(-6px, -6px);
-      filter: drop-shadow(0 0 10px rgba(62, 166, 255, 0.7)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.7)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
     }
     #tvCursor.visible { opacity: 1; }
     #tvCursor.clicking {
@@ -317,112 +351,51 @@
       transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-6px, -6px) scale(0.82);
     }
 
-    .remote-layout {
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 96px);
-      min-height: 500px;
-      gap: 10px;
-    }
-
-    body.remote-fs .remote-layout {
-      max-width: none;
-      height: calc(100dvh - 24px);
-      min-height: 0;
-    }
-
+    .remote-layout { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    body.remote-fs .remote-layout { max-width: none; }
     body.remote-fs .remote-setup { display: none; }
 
-    .remote-exit-btn {
-      display: none;
-      align-self: flex-start;
-      padding: 10px 14px;
-      font-size: 0.92rem;
-    }
+    .remote-exit-btn { display: none; align-self: flex-start; padding: 10px 14px; font-size: 0.92rem; }
     body.remote-fs .remote-exit-btn { display: inline-flex; }
 
-    .three-btns {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      direction: ltr;
-    }
+    .three-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; direction: ltr; }
+    .three-btns .btn { padding: 14px 4px; font-size: 0.92rem; font-weight: 700; border-radius: 16px; text-align: center; }
 
-    .three-btns .btn {
-      padding: 14px 4px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      border-radius: 16px;
-      text-align: center;
-    }
-
-    body.remote-fs .three-btns .btn { padding: 18px 6px; font-size: 1rem; }
-
-    /* مؤشر الصوت في الريموت */
     .volume-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 10px 14px;
     }
-    .vol-step-btn {
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      line-height: 1;
-    }
-    .vol-slider {
-      flex: 1;
-      accent-color: var(--accent);
-      height: 6px;
-      cursor: pointer;
-      direction: ltr;
-    }
-    .vol-value {
-      min-width: 46px;
-      text-align: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
+    .vol-step-btn { padding: 8px 12px; border-radius: 12px; font-size: 0.96rem; font-weight: 700; line-height: 1; }
+    .vol-slider { flex: 1; accent-color: var(--accent); height: 6px; cursor: pointer; direction: ltr; }
+    .vol-value { min-width: 46px; text-align: center; font-family: ui-monospace, monospace; font-size: 0.92rem; font-weight: 700; color: var(--accent); }
 
     .touchpad {
-      flex: 1;
-      background: linear-gradient(180deg, #161d2b 0%, #101520 100%);
-      border: 2px dashed rgba(62, 166, 255, 0.35);
-      border-radius: 26px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      cursor: grab;
-      position: relative;
-      overflow: hidden;
+      height: 250px;
+      background: linear-gradient(180deg, rgba(28, 36, 52, 0.85) 0%, rgba(12, 16, 26, 0.94) 100%);
+      border: 2px dashed rgba(56, 189, 248, 0.4); border-radius: 28px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; touch-action: none; user-select: none;
+      -webkit-user-select: none; cursor: grab; position: relative; overflow: hidden;
     }
+    body.remote-fs .touchpad { height: 42dvh; }
     .touchpad:active, .touchpad.scrubbing {
       border-color: var(--warn);
-      background: linear-gradient(180deg, #261f12 0%, #16130e 100%);
+      background: linear-gradient(180deg, rgba(56, 42, 18, 0.88) 0%, rgba(20, 16, 10, 0.95) 100%);
     }
-    .touchpad-icon { font-size: 2.2rem; margin-bottom: 8px; opacity: 0.85; }
+    .touchpad-icon { font-size: 2.2rem; margin-bottom: 8px; opacity: 0.88; }
     .touchpad-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
     .hint { color: var(--muted); font-size: 0.86rem; line-height: 1.45; margin: 0; }
+    .api-box {
+      display: none; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+      padding: 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .api-box.open { display: flex; }
   </style>
 </head>
 <body>
   <svg id="tvCursor" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 2L20 12L12 14L9 22L4 2Z" fill="#3ea6ff" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M4 2L20 12L12 14L9 22L4 2Z" fill="#38bdf8" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
   </svg>
 
   <header class="topbar">
@@ -433,18 +406,18 @@
   <main class="container">
     <!-- البداية -->
     <section id="screen-home" class="screen active">
-      <h1 class="hero-title">Sank TV للعائلة</h1>
-      <p class="hero-sub">اختر شاشة التلفزيون للعرض، أو الريموت اللمسي للتحكم.</p>
+      <h1 class="hero-title">Sank TV • Apple TV Edition</h1>
+      <p class="hero-sub">اختر شاشة التلفزيون للعرض، أو الريموت اللمسي للتحكم ومكتبة القنوات والفيديوهات.</p>
       <div class="grid-2">
         <button class="card" onclick="enterTV()">
           <span class="badge">TV</span>
           <h3>تلفزيون (TV)</h3>
-          <p>يعرض المشغّل وأزرار التحكم العائمة فوق يوتيوب ومؤشر الماوس الكبير.</p>
+          <p>مشغّل زجاجي بواجهة Apple TV، تحكم عائم، ومؤشر ماوس كبير.</p>
         </button>
         <button class="card" onclick="enterRemote()">
-          <span class="badge blue">Touchpad</span>
+          <span class="badge blue">Touchpad + Hub</span>
           <h3>ريموت (Remote)</h3>
-          <p>لوح لمسي مع مؤشر صوت وتكبير شاشة التلفزيون وسحب التايم لاين بالتثبيت.</p>
+          <p>لوح لمسي، مؤشر صوت، وواجهة شبيهة بيوتيوب (فيديوهات، قنوات، وبحث).</p>
         </button>
       </div>
     </section>
@@ -460,7 +433,7 @@
         <button class="card" onclick="openTVApp('player')">
           <span class="badge">واجهة ذكية</span>
           <h3>المشغّل العائلي</h3>
-          <p>أزرار مخصصة فوق يوتيوب والفيديو المباشر تستجيب لمؤشر الريموت فوراً.</p>
+          <p>يشغّل الفيديوهات المختارة من الريموت أو القنوات مع مزامنة كاملة.</p>
         </button>
         <button class="card" onclick="openTVApp('pair')">
           <span class="badge blue">ربط</span>
@@ -503,7 +476,6 @@
 
         <video id="directVideo" playsinline></video>
         <div id="ytPlayer" style="display:none;"></div>
-
         <div id="videoShield" class="video-shield"></div>
 
         <div id="tvHud" class="tv-hud visible">
@@ -527,7 +499,7 @@
       <p id="tvLog" class="hint" style="margin-top:10px;">ضغطة واحدة لإيقاف/تشغيل الفيديو • دبل كليك يمين أو يسار الفيديو للتقديم والترجيع.</p>
     </section>
 
-    <!-- الريموت -->
+    <!-- الريموت + واجهة يوتيوب المرسومة -->
     <section id="screen-remote" class="screen">
       <div class="remote-layout">
         <div class="remote-setup">
@@ -539,8 +511,9 @@
           </div>
 
           <div class="row" style="margin-bottom:0;">
-            <input id="urlInput" style="flex:1; min-width:160px;" placeholder="رابط فيديو .mp4 أو يوتيوب" />
+            <input id="urlInput" style="flex:1; min-width:160px;" placeholder="رابط فيديو .mp4 أو يوتيوب (أو أضفه للمكتبة)" />
             <button class="btn primary" onclick="sendVideo()">تشغيل</button>
+            <button class="btn" onclick="addCustomVideoToHub()">+ إضافة للمكتبة</button>
           </div>
         </div>
 
@@ -554,7 +527,6 @@
           <button class="btn primary" onclick="sendCmd({ type: 'toggle_fullscreen' })">⛶ تكبير</button>
         </div>
 
-        <!-- مؤشر الصوت -->
         <div class="volume-bar">
           <button class="btn vol-step-btn" onclick="stepVolume(-10)" title="خفض الصوت">🔉 -</button>
           <input id="volumeSlider" class="vol-slider" type="range" min="0" max="100" value="100" oninput="onVolumeInput(this.value)" />
@@ -567,6 +539,35 @@
           <div id="touchpadTitle" class="touchpad-title">لوح لمسي (Touchpad)</div>
           <p id="remoteLog" class="hint">تك سريعة للضغط • سحب للماوس • تثبيت في المكان للتايم لاين</p>
         </div>
+
+        <!-- واجهة يوتيوب المرسومة (فيديوهات + قنوات + بحث) -->
+        <div class="yt-hub">
+          <div class="yt-toolbar">
+            <input id="ytSearchInput" class="yt-search" placeholder="ابحث في الفيديوهات والقنوات..." oninput="handleSearchInput()" />
+            <button class="btn primary" onclick="runOnlineSearchIfKey()">بحث</button>
+            <button class="btn" onclick="toggleApiBox()">🔑 API</button>
+          </div>
+
+          <div id="apiBox" class="api-box">
+            <input id="ytApiKeyInput" type="password" style="flex:1; min-width:190px;" placeholder="YouTube Data API v3 Key (اختياري للبحث المباشر)" />
+            <button class="btn primary" onclick="saveApiKey()">حفظ المفتاح</button>
+          </div>
+
+          <div class="yt-tabs">
+            <button id="tabVideos" class="btn active-tab" onclick="switchHubTab('videos')">🎬 الفيديوهات</button>
+            <button id="tabChannels" class="btn" onclick="switchHubTab('channels')">📺 القنوات</button>
+          </div>
+
+          <div id="channelHeader" class="channel-header" style="display:none;">
+            <div>
+              <strong id="channelHeaderTitle">اسم القناة</strong>
+              <div id="channelHeaderSub" class="hint">فيديوهات القناة</div>
+            </div>
+            <button class="btn" onclick="exitChannelView()">← كل القنوات</button>
+          </div>
+
+          <div id="ytResults" class="yt-grid"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -574,24 +575,44 @@
   <script>
     const PREFIX = "SANKTV_";
     const CACHE_NAME = "sanktv-temp-cache-v1";
+    const HUB_STORAGE_KEY = "sanktv_custom_videos_v1";
+    const API_KEY_STORAGE = "sanktv_yt_api_key_v1";
+
+    const DEFAULT_CHANNELS = [
+      { id: "ch_minecraft", name: "Minecraft & SMP", handle: "@minecraft_hub", subs: "مكتبة محلية" },
+      { id: "ch_tech", name: "Tech & Motion", handle: "@motion_lab", subs: "مكتبة محلية" },
+      { id: "ch_family", name: "عائلة Sank TV", handle: "@sank_family", subs: "قناتي المفضلة" }
+    ];
+
+    const DEFAULT_VIDEOS = [
+      { id: "jNQXAC9IVRw", title: "Me at the zoo — أول فيديو على يوتيوب", channelId: "ch_family", channelName: "عائلة Sank TV", duration: "0:19" },
+      { id: "aqz-KE-bpKQ", title: "Big Buck Bunny 60fps Showcase", channelId: "ch_tech", channelName: "Tech & Motion", duration: "9:56" },
+      { id: "M7lc1UVf-VE", title: "YouTube Developers Live Demo", channelId: "ch_tech", channelName: "Tech & Motion", duration: "5:12" },
+      { id: "ysz5S6PUM-U", title: "Redstone & PvP Mechanics Guide", channelId: "ch_minecraft", channelName: "Minecraft & SMP", duration: "12:40" }
+    ];
 
     let tvCode = "", peer = null, conn = null, bc = null;
     let ytPlayer = null, ytReady = false, ytApiRequested = false;
-    let mode = "direct";
-    let remoteFullscreen = false;
-    let currentBlobUrl = null;
-    let scrubBaseTime = 0;
-
-    let cursorX = 0.5;
-    let cursorY = 0.5;
-    let cursorRaf = null;
-    let hudHideTimer = null;
-    let pulseTimer = null;
-    let seekPulseTimer = null;
-
-    let lastVideoClickTime = 0;
-    let singleClickTimer = null;
+    let mode = "direct", remoteFullscreen = false, currentBlobUrl = null, scrubBaseTime = 0;
+    let cursorX = 0.5, cursorY = 0.5, cursorRaf = null;
+    let hudHideTimer = null, pulseTimer = null, seekPulseTimer = null;
+    let lastVideoClickTime = 0, singleClickTimer = null;
     const DOUBLE_CLICK_WINDOW_MS = 320;
+
+    let hubTab = "videos";
+    let activeChannelId = null;
+    let onlineVideos = [];
+    let customVideos = loadCustomVideos();
+
+    function loadCustomVideos() {
+      try { return JSON.parse(localStorage.getItem(HUB_STORAGE_KEY) || "[]"); } catch { return []; }
+    }
+    function saveCustomVideos() {
+      try { localStorage.setItem(HUB_STORAGE_KEY, JSON.stringify(customVideos)); } catch {}
+    }
+    function getAllVideos() {
+      return [...customVideos, ...DEFAULT_VIDEOS, ...onlineVideos];
+    }
 
     function showScreen(id) {
       if (id !== "screen-remote" && remoteFullscreen) setRemoteFullscreen(false, false);
@@ -612,10 +633,7 @@
     function cleanup() {
       [conn, peer, bc].forEach(x => { try { x && (x.close ? x.close() : x.destroy()); } catch {} });
       conn = peer = bc = null;
-      if (cursorRaf) {
-        cancelAnimationFrame(cursorRaf);
-        cursorRaf = null;
-      }
+      if (cursorRaf) { cancelAnimationFrame(cursorRaf); cursorRaf = null; }
       document.getElementById("tvCursor").classList.remove("visible");
     }
 
@@ -626,9 +644,7 @@
       if (!hud) return;
       hud.classList.add("visible");
       clearTimeout(hudHideTimer);
-      hudHideTimer = setTimeout(() => {
-        hud.classList.remove("visible");
-      }, 3800);
+      hudHideTimer = setTimeout(() => hud.classList.remove("visible"), 3800);
     }
 
     function flashCenterPulse(icon) {
@@ -644,10 +660,7 @@
       const leftEl = document.getElementById("seekPulseLeft");
       const rightEl = document.getElementById("seekPulseRight");
       if (!leftEl || !rightEl) return;
-
-      leftEl.classList.remove("show");
-      rightEl.classList.remove("show");
-
+      leftEl.classList.remove("show"); rightEl.classList.remove("show");
       const target = direction < 0 ? leftEl : rightEl;
       target.classList.add("show");
       clearTimeout(seekPulseTimer);
@@ -659,44 +672,27 @@
       const wrap = document.getElementById("playerWrap");
       const rect = wrap ? wrap.getBoundingClientRect() : { left: 0, width: window.innerWidth };
       const relX = (clientX - rect.left) / Math.max(1, rect.width);
-
       if ((now - lastVideoClickTime) <= DOUBLE_CLICK_WINDOW_MS) {
-        clearTimeout(singleClickTimer);
-        singleClickTimer = null;
-        lastVideoClickTime = 0;
-
-        if (relX < 0.5) {
-          seekRelative(-5, true);
-        } else {
-          seekRelative(5, true);
-        }
+        clearTimeout(singleClickTimer); singleClickTimer = null; lastVideoClickTime = 0;
+        seekRelative(relX < 0.5 ? -5 : 5, true);
         return;
       }
-
       lastVideoClickTime = now;
       clearTimeout(singleClickTimer);
-      singleClickTimer = setTimeout(() => {
-        singleClickTimer = null;
-        togglePlayPause();
-      }, DOUBLE_CLICK_WINDOW_MS);
+      singleClickTimer = setTimeout(() => { singleClickTimer = null; togglePlayPause(); }, DOUBLE_CLICK_WINDOW_MS);
     }
 
     function updateCursorUI() {
       const cur = document.getElementById("tvCursor");
       cur.classList.add("visible");
       wakeTvHud();
-
       if (cursorRaf) return;
       cursorRaf = requestAnimationFrame(() => {
         cursorRaf = null;
-        const px = cursorX * window.innerWidth;
-        const py = cursorY * window.innerHeight;
-        const x = px.toFixed(1) + "px";
-        const y = py.toFixed(1) + "px";
-        cur.style.setProperty("--cx", x);
-        cur.style.setProperty("--cy", y);
+        const px = cursorX * window.innerWidth, py = cursorY * window.innerHeight;
+        const x = px.toFixed(1) + "px", y = py.toFixed(1) + "px";
+        cur.style.setProperty("--cx", x); cur.style.setProperty("--cy", y);
         cur.style.transform = `translate3d(${x}, ${y}, 0) translate(-6px, -6px)`;
-
         document.querySelectorAll(".hud-btn.virtual-hover").forEach(b => b.classList.remove("virtual-hover"));
         const hovered = document.elementFromPoint(px, py)?.closest(".hud-btn");
         if (hovered) hovered.classList.add("virtual-hover");
@@ -708,31 +704,19 @@
       const cur = document.getElementById("tvCursor");
       cur.classList.add("clicking");
       setTimeout(() => cur.classList.remove("clicking"), 140);
-
-      const x = cursorX * window.innerWidth;
-      const y = cursorY * window.innerHeight;
+      const x = cursorX * window.innerWidth, y = cursorY * window.innerHeight;
       const el = document.elementFromPoint(x, y);
       if (!el) return;
-
       const timeline = el.closest("#hudTimeline");
       if (timeline) {
         const rect = timeline.getBoundingClientRect();
-        const ratio = Math.min(1, Math.max(0, (x - rect.left) / Math.max(1, rect.width)));
-        seekToRatio(ratio);
+        seekToRatio(Math.min(1, Math.max(0, (x - rect.left) / Math.max(1, rect.width))));
         return;
       }
-
       const clickable = el.closest("button, a, .card, input, [role='button']");
-      if (clickable) {
-        clickable.focus?.();
-        clickable.click?.();
-        return;
-      }
-
+      if (clickable) { clickable.focus?.(); clickable.click?.(); return; }
       const playerScreen = document.getElementById("screen-tv-player");
-      if (playerScreen && playerScreen.classList.contains("active")) {
-        handleVideoAreaClick(x);
-      }
+      if (playerScreen && playerScreen.classList.contains("active")) handleVideoAreaClick(x);
     }
 
     document.addEventListener("click", (e) => {
@@ -747,22 +731,11 @@
       wakeTvHud();
       const v = document.getElementById("directVideo");
       if (mode === "direct" && v) {
-        if (v.paused) {
-          v.play().catch(() => {});
-          flashCenterPulse("▶️");
-        } else {
-          v.pause();
-          flashCenterPulse("⏸️");
-        }
+        if (v.paused) { v.play().catch(() => {}); flashCenterPulse("▶️"); }
+        else { v.pause(); flashCenterPulse("⏸️"); }
       } else if (ytReady && ytPlayer) {
-        const state = ytPlayer.getPlayerState?.();
-        if (state === 1) {
-          ytPlayer.pauseVideo();
-          flashCenterPulse("⏸️");
-        } else {
-          ytPlayer.playVideo();
-          flashCenterPulse("▶️");
-        }
+        if (ytPlayer.getPlayerState?.() === 1) { ytPlayer.pauseVideo(); flashCenterPulse("⏸️"); }
+        else { ytPlayer.playVideo(); flashCenterPulse("▶️"); }
       }
       syncHudState();
     }
@@ -770,11 +743,8 @@
     function toggleMutePlayer() {
       wakeTvHud();
       const v = document.getElementById("directVideo");
-      if (mode === "direct" && v) {
-        v.muted = !v.muted;
-      } else if (ytReady && ytPlayer) {
-        ytPlayer.isMuted() ? ytPlayer.unMute() : ytPlayer.mute();
-      }
+      if (mode === "direct" && v) v.muted = !v.muted;
+      else if (ytReady && ytPlayer) ytPlayer.isMuted() ? ytPlayer.unMute() : ytPlayer.mute();
       syncHudState();
     }
 
@@ -782,15 +752,9 @@
       wakeTvHud();
       const vol = Math.min(100, Math.max(0, Number(volPercent ?? 100)));
       const v = document.getElementById("directVideo");
+      if (mode === "direct" && v) { v.volume = vol / 100; if (vol > 0 && v.muted) v.muted = false; }
+      else if (ytReady && ytPlayer?.setVolume) { ytPlayer.setVolume(vol); if (vol > 0 && ytPlayer.isMuted?.()) ytPlayer.unMute(); }
       const log = document.getElementById("tvLog");
-
-      if (mode === "direct" && v) {
-        v.volume = vol / 100;
-        if (vol > 0 && v.muted) v.muted = false;
-      } else if (ytReady && ytPlayer?.setVolume) {
-        ytPlayer.setVolume(vol);
-        if (vol > 0 && ytPlayer.isMuted?.()) ytPlayer.unMute();
-      }
       if (log) log.textContent = `الصوت: ${vol}%`;
       syncHudState();
     }
@@ -799,11 +763,8 @@
       wakeTvHud();
       const d = Number(delta || 0);
       const v = document.getElementById("directVideo");
-      if (mode === "direct" && v) {
-        v.currentTime = Math.max(0, (v.currentTime || 0) + d);
-      } else if (ytReady && ytPlayer) {
-        ytPlayer.seekTo(Math.max(0, (ytPlayer.getCurrentTime?.() || 0) + d), true);
-      }
+      if (mode === "direct" && v) v.currentTime = Math.max(0, (v.currentTime || 0) + d);
+      else if (ytReady && ytPlayer) ytPlayer.seekTo(Math.max(0, (ytPlayer.getCurrentTime?.() || 0) + d), true);
       if (showSideBadge && d !== 0) flashSeekPulse(d);
       syncHudState();
     }
@@ -811,48 +772,32 @@
     function seekToRatio(ratio) {
       wakeTvHud();
       const v = document.getElementById("directVideo");
-      if (mode === "direct" && v && Number.isFinite(v.duration) && v.duration > 0) {
-        v.currentTime = ratio * v.duration;
-      } else if (ytReady && ytPlayer?.getDuration) {
-        const dur = ytPlayer.getDuration();
-        if (dur > 0) ytPlayer.seekTo(ratio * dur, true);
-      }
+      if (mode === "direct" && v && Number.isFinite(v.duration) && v.duration > 0) v.currentTime = ratio * v.duration;
+      else if (ytReady && ytPlayer?.getDuration) { const dur = ytPlayer.getDuration(); if (dur > 0) ytPlayer.seekTo(ratio * dur, true); }
       syncHudState();
     }
 
     function seekFromTimeline(e) {
       const rect = e.currentTarget.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
-      seekToRatio(ratio);
+      seekToRatio(Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width))));
     }
 
     function syncHudState() {
       const v = document.getElementById("directVideo");
-      const playBtn = document.getElementById("hudPlayBtn");
-      const muteBtn = document.getElementById("hudMuteBtn");
-      const progress = document.getElementById("hudProgress");
-      const timeText = document.getElementById("hudTimeText");
-
+      const playBtn = document.getElementById("hudPlayBtn"), muteBtn = document.getElementById("hudMuteBtn");
+      const progress = document.getElementById("hudProgress"), timeText = document.getElementById("hudTimeText");
       let cur = 0, dur = 0, isPaused = true, isMuted = false;
-
       if (mode === "direct" && v) {
-        cur = v.currentTime || 0;
-        dur = Number.isFinite(v.duration) ? v.duration : 0;
-        isPaused = v.paused;
-        isMuted = v.muted;
+        cur = v.currentTime || 0; dur = Number.isFinite(v.duration) ? v.duration : 0; isPaused = v.paused; isMuted = v.muted;
       } else if (ytReady && ytPlayer) {
-        cur = ytPlayer.getCurrentTime?.() || 0;
-        dur = ytPlayer.getDuration?.() || 0;
-        isPaused = ytPlayer.getPlayerState?.() !== 1;
-        isMuted = ytPlayer.isMuted?.() || false;
+        cur = ytPlayer.getCurrentTime?.() || 0; dur = ytPlayer.getDuration?.() || 0;
+        isPaused = ytPlayer.getPlayerState?.() !== 1; isMuted = ytPlayer.isMuted?.() || false;
       }
-
       if (playBtn) playBtn.textContent = isPaused ? "▶️" : "⏸️";
       if (muteBtn) muteBtn.textContent = isMuted ? "🔇" : "🔊";
       if (progress) progress.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : "0%";
       if (timeText) timeText.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
     }
-
     setInterval(syncHudState, 500);
 
     function enterTV() {
@@ -878,46 +823,25 @@
 
     function regenerateTVCode() { enterTV(); }
     function copyTVCode() { navigator.clipboard?.writeText(tvCode); document.getElementById("pairInfo").textContent = "تم نسخ الرمز."; }
-
     function openTVApp(app) {
       if (app === "home") showScreen("screen-tv");
       if (app === "pair") showScreen("screen-tv-pair");
-      if (app === "player") {
-        showScreen("screen-tv-player");
-        wakeTvHud();
-      }
+      if (app === "player") { showScreen("screen-tv-player"); wakeTvHud(); }
     }
 
-    function setCacheBanner(text) {
-      const el = document.getElementById("cacheBanner");
-      if (el) el.textContent = text;
-    }
-
+    function setCacheBanner(text) { const el = document.getElementById("cacheBanner"); if (el) el.textContent = text; }
     async function clearTempCache() {
-      try {
-        if ("caches" in window) await caches.delete(CACHE_NAME);
-      } catch {}
-      if (currentBlobUrl) {
-        URL.revokeObjectURL(currentBlobUrl);
-        currentBlobUrl = null;
-      }
+      try { if ("caches" in window) await caches.delete(CACHE_NAME); } catch {}
+      if (currentBlobUrl) { URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = null; }
       setCacheBanner("الكاش: فارغ");
       document.getElementById("tvLog").textContent = "تم مسح الملفات المؤقتة.";
     }
 
     function switchMode(nextMode) {
       mode = nextMode;
-      const v = document.getElementById("directVideo");
-      const yt = document.getElementById("ytPlayer");
-      if (mode === "direct") {
-        yt.style.display = "none";
-        v.style.display = "block";
-        if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo();
-      } else {
-        v.pause();
-        v.style.display = "none";
-        yt.style.display = "block";
-      }
+      const v = document.getElementById("directVideo"), yt = document.getElementById("ytPlayer");
+      if (mode === "direct") { yt.style.display = "none"; v.style.display = "block"; if (ytReady && ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); }
+      else { v.pause(); v.style.display = "none"; yt.style.display = "block"; }
     }
 
     function ensureYT(videoId) {
@@ -927,29 +851,13 @@
         if (!ytPlayer) {
           ytPlayer = new YT.Player("ytPlayer", {
             videoId,
-            playerVars: {
-              rel: 0,
-              playsinline: 1,
-              controls: 0,
-              disablekb: 1,
-              modestbranding: 1,
-              origin: location.origin
-            },
+            playerVars: { rel: 0, playsinline: 1, controls: 0, disablekb: 1, modestbranding: 1, origin: location.origin },
             events: {
-              onReady: () => {
-                ytReady = true;
-                ytPlayer.playVideo();
-                const vol = Number(document.getElementById("volumeSlider")?.value ?? 100);
-                ytPlayer.setVolume(vol);
-                wakeTvHud();
-              },
+              onReady: () => { ytReady = true; ytPlayer.playVideo(); ytPlayer.setVolume(Number(document.getElementById("volumeSlider")?.value ?? 100)); wakeTvHud(); },
               onStateChange: syncHudState
             }
           });
-        } else if (ytReady) {
-          ytPlayer.loadVideoById(videoId);
-          wakeTvHud();
-        }
+        } else if (ytReady) { ytPlayer.loadVideoById(videoId); wakeTvHud(); }
       } else if (!ytApiRequested) {
         ytApiRequested = true;
         const s = document.createElement("script");
@@ -968,23 +876,15 @@
       openTVApp("player");
       const log = document.getElementById("tvLog");
       const ytId = extractYTId(url);
-
-      if (ytId) {
-        ensureYT(ytId);
-        log.textContent = "تم تشغيل فيديو يوتيوب بأزرار التحكم المخصصة.";
-        return;
-      }
-
+      if (ytId) { ensureYT(ytId); log.textContent = "تم تشغيل فيديو يوتيوب."; return; }
       switchMode("direct");
       const v = document.getElementById("directVideo");
-
       try {
         setCacheBanner("الكاش: جاري التحميل المؤقت...");
         if ("caches" in window) {
           const cache = await caches.open(CACHE_NAME);
           const keys = await cache.keys();
           await Promise.all(keys.map(k => cache.delete(k)));
-
           const res = await fetch(url, { mode: "cors" });
           if (res.ok) {
             await cache.put("temp-video", res.clone());
@@ -992,62 +892,33 @@
             if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
             currentBlobUrl = URL.createObjectURL(blob);
             v.src = currentBlobUrl;
-            setCacheBanner("الكاش: محفوظ مؤقتاً (بدون إعلانات)");
-          } else {
-            throw new Error("fetch failed");
-          }
-        } else {
-          v.src = url;
-          setCacheBanner("تشغيل مباشر");
-        }
-      } catch {
-        v.src = url;
-        setCacheBanner("تشغيل مباشر (بدون كاش)");
-      }
-
-      v.play().catch(() => {});
-      wakeTvHud();
-      log.textContent = "تم تشغيل الفيديو.";
+            setCacheBanner("الكاش: محفوظ مؤقتاً");
+          } else throw new Error("fetch failed");
+        } else { v.src = url; setCacheBanner("تشغيل مباشر"); }
+      } catch { v.src = url; setCacheBanner("تشغيل مباشر (بدون كاش)"); }
+      v.play().catch(() => {}); wakeTvHud(); log.textContent = "تم تشغيل الفيديو.";
     }
 
-    function getFsEl() {
-      return document.fullscreenElement || document.webkitFullscreenElement || null;
-    }
-
-    function isPseudoFs() {
-      return Boolean(document.getElementById("playerWrap")?.classList.contains("pseudo-fs"));
-    }
-
+    function getFsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function isPseudoFs() { return Boolean(document.getElementById("playerWrap")?.classList.contains("pseudo-fs")); }
     function syncFsButton() {
       const btn = document.getElementById("tvFsBtn");
-      if (!btn) return;
-      btn.textContent = (getFsEl() || isPseudoFs()) ? "🗗 تصغير الشاشة" : "⛶ ملء الشاشة";
+      if (btn) btn.textContent = (getFsEl() || isPseudoFs()) ? "🗗 تصغير الشاشة" : "⛶ ملء الشاشة";
     }
 
     async function toggleFullscreen() {
       const wrap = document.getElementById("playerWrap");
       if (!wrap) return;
-
       if (getFsEl() || isPseudoFs()) {
         wrap.classList.remove("pseudo-fs");
-        try {
-          if (getFsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-        } catch {}
-        syncFsButton();
-        return;
+        try { if (getFsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {}
+        syncFsButton(); return;
       }
-
       try {
         const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
-        if (req) {
-          await req.call(wrap, { navigationUI: "hide" }).catch(() => req.call(wrap));
-          syncFsButton();
-          return;
-        }
+        if (req) { await req.call(wrap, { navigationUI: "hide" }).catch(() => req.call(wrap)); syncFsButton(); return; }
       } catch {}
-
-      wrap.classList.add("pseudo-fs");
-      syncFsButton();
+      wrap.classList.add("pseudo-fs"); syncFsButton();
     }
 
     async function setRemoteFullscreen(enable, tryBrowserFs = true) {
@@ -1055,37 +926,21 @@
       document.body.classList.toggle("remote-fs", enable);
       const btn = document.getElementById("remoteFsBtn");
       if (btn) btn.textContent = enable ? "🗗 خروج من ملء الريموت" : "⛶ ملء الريموت";
-
       if (!tryBrowserFs) return;
       try {
         const root = document.documentElement;
-        if (enable && !getFsEl()) {
-          const req = root.requestFullscreen || root.webkitRequestFullscreen;
-          if (req) await req.call(root, { navigationUI: "hide" }).catch(() => req.call(root));
-        } else if (!enable && getFsEl()) {
-          await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-        }
+        if (enable && !getFsEl()) { const req = root.requestFullscreen || root.webkitRequestFullscreen; if (req) await req.call(root, { navigationUI: "hide" }).catch(() => req.call(root)); }
+        else if (!enable && getFsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
       } catch {}
     }
 
-    function toggleRemoteFullscreen(tryBrowserFs = true) {
-      setRemoteFullscreen(!remoteFullscreen, tryBrowserFs);
-    }
-
-    document.addEventListener("fullscreenchange", () => {
-      syncFsButton();
-      if (!getFsEl() && remoteFullscreen) setRemoteFullscreen(false, false);
-    });
-    document.addEventListener("webkitfullscreenchange", () => {
-      syncFsButton();
-      if (!getFsEl() && remoteFullscreen) setRemoteFullscreen(false, false);
-    });
+    function toggleRemoteFullscreen(tryBrowserFs = true) { setRemoteFullscreen(!remoteFullscreen, tryBrowserFs); }
+    document.addEventListener("fullscreenchange", () => { syncFsButton(); if (!getFsEl() && remoteFullscreen) setRemoteFullscreen(false, false); });
+    document.addEventListener("webkitfullscreenchange", () => { syncFsButton(); if (!getFsEl() && remoteFullscreen) setRemoteFullscreen(false, false); });
 
     function formatTime(sec) {
       sec = Math.max(0, Math.floor(Number(sec) || 0));
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
+      return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
     }
 
     function updateScrubHud(active, timeSec) {
@@ -1097,95 +952,40 @@
 
     function handleCmd(cmd) {
       if (!cmd?.type) return;
-      const v = document.getElementById("directVideo");
-      const log = document.getElementById("tvLog");
-
-      if (cmd.type === "cursor_move") {
-        cursorX = Math.min(0.99, Math.max(0.01, cursorX + Number(cmd.dx || 0)));
-        cursorY = Math.min(0.99, Math.max(0.01, cursorY + Number(cmd.dy || 0)));
-        updateCursorUI();
-        return;
-      }
-      if (cmd.type === "cursor_click") {
-        updateCursorUI();
-        triggerCursorClick();
-        return;
-      }
-      if (cmd.type === "toggle_play") {
-        togglePlayPause();
-        return;
-      }
-      if (cmd.type === "toggle_fullscreen") {
-        toggleFullscreen();
-        log.textContent = "تم تبديل ملء الشاشة من الريموت.";
-        return;
-      }
-      if (cmd.type === "set_volume") {
-        setPlayerVolume(cmd.volume);
-        return;
-      }
+      const v = document.getElementById("directVideo"), log = document.getElementById("tvLog");
+      if (cmd.type === "cursor_move") { cursorX = Math.min(0.99, Math.max(0.01, cursorX + Number(cmd.dx || 0))); cursorY = Math.min(0.99, Math.max(0.01, cursorY + Number(cmd.dy || 0))); updateCursorUI(); return; }
+      if (cmd.type === "cursor_click") { updateCursorUI(); triggerCursorClick(); return; }
+      if (cmd.type === "toggle_play") { togglePlayPause(); return; }
+      if (cmd.type === "toggle_fullscreen") { toggleFullscreen(); log.textContent = "تم تبديل ملء الشاشة من الريموت."; return; }
+      if (cmd.type === "set_volume") { setPlayerVolume(cmd.volume); return; }
       if (cmd.type === "load_video") return playUrl(cmd.url);
-
-      if (cmd.type === "scrub_start") {
-        wakeTvHud();
-        scrubBaseTime = mode === "direct"
-          ? (v.currentTime || 0)
-          : (ytReady && ytPlayer?.getCurrentTime ? ytPlayer.getCurrentTime() : 0);
-        updateScrubHud(true, scrubBaseTime);
-        return;
-      }
+      if (cmd.type === "scrub_start") { wakeTvHud(); scrubBaseTime = mode === "direct" ? (v.currentTime || 0) : (ytReady && ytPlayer?.getCurrentTime ? ytPlayer.getCurrentTime() : 0); updateScrubHud(true, scrubBaseTime); return; }
       if (cmd.type === "scrub_move") {
         wakeTvHud();
-        const deltaSec = Number(cmd.deltaSec || 0);
-        const targetTime = Math.max(0, scrubBaseTime + deltaSec);
-        if (mode === "direct") {
-          if (Number.isFinite(v.duration) && v.duration > 0) {
-            v.currentTime = Math.min(v.duration, targetTime);
-          } else {
-            v.currentTime = targetTime;
-          }
-        } else if (ytReady && ytPlayer?.seekTo) {
-          ytPlayer.seekTo(targetTime, false);
-        }
-        updateScrubHud(true, targetTime);
-        syncHudState();
-        return;
+        const targetTime = Math.max(0, scrubBaseTime + Number(cmd.deltaSec || 0));
+        if (mode === "direct") v.currentTime = Number.isFinite(v.duration) && v.duration > 0 ? Math.min(v.duration, targetTime) : targetTime;
+        else if (ytReady && ytPlayer?.seekTo) ytPlayer.seekTo(targetTime, false);
+        updateScrubHud(true, targetTime); syncHudState(); return;
       }
-      if (cmd.type === "scrub_end") {
-        updateScrubHud(false, 0);
-        return;
-      }
-
-      if (cmd.type === "toggle_mute") {
-        toggleMutePlayer();
-        log.textContent = "تم تبديل كتم الصوت.";
-        return;
-      }
-      if (cmd.type === "seek") {
-        seekRelative(cmd.delta, true);
-        log.textContent = "تم تحريك الوقت.";
-        return;
-      }
+      if (cmd.type === "scrub_end") { updateScrubHud(false, 0); return; }
+      if (cmd.type === "toggle_mute") { toggleMutePlayer(); log.textContent = "تم تبديل كتم الصوت."; return; }
+      if (cmd.type === "seek") { seekRelative(cmd.delta, true); log.textContent = "تم تحريك الوقت."; return; }
     }
 
     function enterRemote() {
-      cleanup();
-      setStatus(false, "أدخل الرمز");
-      showScreen("screen-remote");
+      cleanup(); setStatus(false, "أدخل الرمز"); showScreen("screen-remote");
+      const savedKey = localStorage.getItem(API_KEY_STORAGE) || "";
+      document.getElementById("ytApiKeyInput").value = savedKey;
+      renderHub();
     }
 
     function connectRemote() {
       const code = document.getElementById("remoteCodeInput").value.trim().toUpperCase();
       if (code.length !== 6) return (document.getElementById("remoteLog").textContent = "الرمز يجب أن يكون 6 خانات.");
-      cleanup();
-      tvCode = code;
-      bc = new BroadcastChannel(PREFIX + code);
+      cleanup(); tvCode = code; bc = new BroadcastChannel(PREFIX + code);
       setStatus(true, "مرتبط بـ " + code);
-      document.getElementById("remoteLog").textContent = "متصل! تك سريعة للضغط • دبل تك يمين/يسار الفيديو للتقديم والترجيع.";
-      if (typeof Peer !== "undefined") {
-        peer = new Peer();
-        peer.on("open", () => { conn = peer.connect(PREFIX + code); });
-      }
+      document.getElementById("remoteLog").textContent = "متصل! اختر فيديو أو قناة من الواجهة بالأسفل.";
+      if (typeof Peer !== "undefined") { peer = new Peer(); peer.on("open", () => { conn = peer.connect(PREFIX + code); }); }
     }
 
     function sendCmd(payload) {
@@ -1199,170 +999,205 @@
       document.getElementById("volumeText").textContent = `${vol}%`;
       sendCmd({ type: "set_volume", volume: vol });
     }
-
     function stepVolume(delta) {
       const slider = document.getElementById("volumeSlider");
-      const next = Math.min(100, Math.max(0, Number(slider.value) + delta));
-      slider.value = next;
-      onVolumeInput(next);
+      slider.value = Math.min(100, Math.max(0, Number(slider.value) + delta));
+      onVolumeInput(slider.value);
     }
 
     function sendVideo() {
       const url = document.getElementById("urlInput").value.trim();
       if (!url) return;
       sendCmd({ type: "load_video", url });
-      document.getElementById("remoteLog").textContent = "تم إرسال الفيديو.";
+      document.getElementById("remoteLog").textContent = "تم إرسال الفيديو للتلفزيون.";
+    }
+
+    /* --- واجهة يوتيوب المرسومة: فيديوهات + قنوات + بحث --- */
+    function toggleApiBox() { document.getElementById("apiBox").classList.toggle("open"); }
+    function saveApiKey() {
+      const k = document.getElementById("ytApiKeyInput").value.trim();
+      localStorage.setItem(API_KEY_STORAGE, k);
+      document.getElementById("remoteLog").textContent = k ? "تم حفظ مفتاح YouTube API." : "تم مسح مفتاح API.";
+    }
+
+    function switchHubTab(tab) {
+      hubTab = tab;
+      activeChannelId = null;
+      document.getElementById("tabVideos").classList.toggle("active-tab", tab === "videos");
+      document.getElementById("tabChannels").classList.toggle("active-tab", tab === "channels");
+      document.getElementById("channelHeader").style.display = "none";
+      renderHub();
+    }
+
+    function openChannel(channelId) {
+      activeChannelId = channelId;
+      const ch = DEFAULT_CHANNELS.find(c => c.id === channelId);
+      document.getElementById("channelHeader").style.display = "flex";
+      document.getElementById("channelHeaderTitle").textContent = ch ? ch.name : "القناة";
+      document.getElementById("channelHeaderSub").textContent = ch ? `${ch.handle} • ${ch.subs}` : "";
+      renderHub();
+    }
+
+    function exitChannelView() {
+      activeChannelId = null;
+      document.getElementById("channelHeader").style.display = "none";
+      renderHub();
+    }
+
+    function handleSearchInput() { renderHub(); }
+
+    async function runOnlineSearchIfKey() {
+      const q = document.getElementById("ytSearchInput").value.trim();
+      const key = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      if (!q) { renderHub(); return; }
+      if (!key) {
+        renderHub();
+        document.getElementById("remoteLog").textContent = "تمت التصفية محلياً (أضف مفتاح API لبحث يوتيوب المباشر).";
+        return;
+      }
+      try {
+        const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          onlineVideos = data.items.map(it => ({
+            id: it.id?.videoId,
+            title: it.snippet?.title || "فيديو يوتيوب",
+            channelId: it.snippet?.channelId || "online",
+            channelName: it.snippet?.channelTitle || "قناة يوتيوب",
+            duration: "YT"
+          })).filter(v => v.id);
+          hubTab = "videos";
+          activeChannelId = null;
+          renderHub();
+          document.getElementById("remoteLog").textContent = `تم جلب ${onlineVideos.length} نتيجة من يوتيوب.`;
+        }
+      } catch {
+        renderHub();
+        document.getElementById("remoteLog").textContent = "تعذر الاتصال بـ YouTube API، تم عرض النتائج المحلية.";
+      }
+    }
+
+    function addCustomVideoToHub() {
+      const raw = document.getElementById("urlInput").value.trim();
+      const ytId = extractYTId(raw);
+      if (!ytId) {
+        document.getElementById("remoteLog").textContent = "أدخل رابط يوتيوب صحيح أو ID من 11 حرفاً لإضافته للمكتبة.";
+        return;
+      }
+      const item = {
+        id: ytId,
+        title: `فيديو محفوظ (${ytId})`,
+        channelId: "ch_family",
+        channelName: "عائلة Sank TV",
+        duration: "YT"
+      };
+      customVideos.unshift(item);
+      saveCustomVideos();
+      hubTab = "videos";
+      activeChannelId = null;
+      renderHub();
+      document.getElementById("remoteLog").textContent = "تمت إضافة الفيديو إلى الواجهة.";
+    }
+
+    function playHubVideo(item) {
+      const url = `https://www.youtube.com/watch?v=${item.id}`;
+      document.getElementById("urlInput").value = url;
+      sendCmd({ type: "load_video", url });
+      document.getElementById("remoteLog").textContent = `جاري التشغيل على التلفزيون: ${item.title}`;
+    }
+
+    function renderHub() {
+      const container = document.getElementById("ytResults");
+      const q = (document.getElementById("ytSearchInput").value || "").trim().toLowerCase();
+      container.innerHTML = "";
+
+      if (hubTab === "channels" && !activeChannelId) {
+        const list = DEFAULT_CHANNELS.filter(c => !q || c.name.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q));
+        if (!list.length) { container.innerHTML = `<p class="hint">لا توجد قنوات مطابقة.</p>`; return; }
+        list.forEach(ch => {
+          const btn = document.createElement("button");
+          btn.className = "channel-card";
+          btn.innerHTML = `
+            <div class="channel-avatar-lg">${ch.name.slice(0, 1)}</div>
+            <div>
+              <div style="font-weight:700; font-size:1rem;">${ch.name}</div>
+              <div class="hint">${ch.handle} • ${ch.subs}</div>
+            </div>
+          `;
+          btn.onclick = () => openChannel(ch.id);
+          container.appendChild(btn);
+        });
+        return;
+      }
+
+      let videos = getAllVideos();
+      if (activeChannelId) videos = videos.filter(v => v.channelId === activeChannelId);
+      if (q) videos = videos.filter(v => v.title.toLowerCase().includes(q) || v.channelName.toLowerCase().includes(q));
+
+      if (!videos.length) { container.innerHTML = `<p class="hint">لا توجد فيديوهات مطابقة لبحثك.</p>`; return; }
+
+      videos.forEach(v => {
+        const card = document.createElement("button");
+        card.className = "yt-card";
+        card.innerHTML = `
+          <div class="yt-thumb-wrap">
+            <img class="yt-thumb" loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" />
+            <span class="yt-duration">${v.duration || "YT"}</span>
+          </div>
+          <div class="yt-meta">
+            <p class="yt-title">${v.title}</p>
+            <div class="yt-channel-line">
+              <span class="yt-avatar">${(v.channelName || "Y").slice(0, 1)}</span>
+              <span>${v.channelName || "قناة"}</span>
+            </div>
+          </div>
+        `;
+        card.onclick = () => playHubVideo(v);
+        container.appendChild(card);
+      });
     }
 
     (function setupTouchpad() {
-      const pad = document.getElementById("touchpad");
-      const title = document.getElementById("touchpadTitle");
-      const log = document.getElementById("remoteLog");
-
-      let lastX = 0, lastY = 0, startX = 0, startY = 0;
-      let startTime = 0;
-      let moved = false, active = false;
-      let scrubMode = false;
-      let scrubOriginX = 0;
-      let holdTimer = null;
-      let pointerId = null;
-
-      const SENSITIVITY = 1.6;
-      const TAP_MAX_DURATION_MS = 230;
-      const HOLD_TO_SCRUB_MS = 650;
-      const MOVE_THRESHOLD_PX = 6;
-      const SCRUB_SECONDS_PER_WIDTH = 90;
+      const pad = document.getElementById("touchpad"), title = document.getElementById("touchpadTitle"), log = document.getElementById("remoteLog");
+      let lastX = 0, lastY = 0, startX = 0, startY = 0, startTime = 0, moved = false, active = false;
+      let scrubMode = false, scrubOriginX = 0, holdTimer = null, pointerId = null;
 
       function setScrubUI(on) {
-        scrubMode = on;
-        pad.classList.toggle("scrubbing", on);
+        scrubMode = on; pad.classList.toggle("scrubbing", on);
         title.textContent = on ? "⏱️ وضع التايم لاين (اسحب يمين/يسار)" : "لوح لمسي (Touchpad)";
-        if (on) {
-          log.textContent = "اسحب يمين أو يسار لتحريك الوقت، واترك للتثبيت.";
-          if (navigator.vibrate) navigator.vibrate(25);
-        } else {
-          log.textContent = "تك سريعة للضغط • سحب للماوس • تثبيت في المكان للتايم لاين";
-        }
+        log.textContent = on ? "اسحب يمين أو يسار لتحريك الوقت، واترك للتثبيت." : "تك سريعة للضغط • سحب للماوس • تثبيت في المكان للتايم لاين";
+        if (on && navigator.vibrate) navigator.vibrate(25);
       }
-
-      function clearHold() {
-        if (holdTimer) {
-          clearTimeout(holdTimer);
-          holdTimer = null;
-        }
-      }
-
+      function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
       function onStart(x, y, id = null) {
         if (active && pointerId !== null && id !== null && pointerId !== id) return;
-        clearHold();
-        active = true;
-        pointerId = id;
-        moved = false;
-        scrubMode = false;
-        startTime = Date.now();
-        lastX = startX = x;
-        lastY = startY = y;
-
-        holdTimer = setTimeout(() => {
-          if (!active || moved) return;
-          setScrubUI(true);
-          scrubOriginX = x;
-          sendCmd({ type: "scrub_start" });
-        }, HOLD_TO_SCRUB_MS);
+        clearHold(); active = true; pointerId = id; moved = false; scrubMode = false; startTime = Date.now(); lastX = startX = x; lastY = startY = y;
+        holdTimer = setTimeout(() => { if (!active || moved) return; setScrubUI(true); scrubOriginX = x; sendCmd({ type: "scrub_start" }); }, 650);
       }
-
       function onMove(x, y, id = null) {
-        if (!active) return;
-        if (pointerId !== null && id !== null && pointerId !== id) return;
-
-        const distFromStart = Math.hypot(x - startX, y - startY);
-
-        if (!scrubMode && distFromStart > MOVE_THRESHOLD_PX) {
-          moved = true;
-          clearHold();
-        }
-
-        if (scrubMode) {
-          const dxPx = x - scrubOriginX;
-          const deltaSec = (dxPx / Math.max(1, pad.clientWidth)) * SCRUB_SECONDS_PER_WIDTH;
-          sendCmd({ type: "scrub_move", deltaSec });
-          return;
-        }
-
+        if (!active || (pointerId !== null && id !== null && pointerId !== id)) return;
+        if (!scrubMode && Math.hypot(x - startX, y - startY) > 6) { moved = true; clearHold(); }
+        if (scrubMode) { sendCmd({ type: "scrub_move", deltaSec: ((x - scrubOriginX) / Math.max(1, pad.clientWidth)) * 90 }); return; }
         if (moved) {
-          const dx = ((x - lastX) / Math.max(1, pad.clientWidth)) * SENSITIVITY;
-          const dy = ((y - lastY) / Math.max(1, pad.clientHeight)) * SENSITIVITY;
-          if (Math.abs(dx) > 0.0005 || Math.abs(dy) > 0.0005) {
-            sendCmd({ type: "cursor_move", dx, dy });
-          }
+          const dx = ((x - lastX) / Math.max(1, pad.clientWidth)) * 1.6, dy = ((y - lastY) / Math.max(1, pad.clientHeight)) * 1.6;
+          if (Math.abs(dx) > 0.0005 || Math.abs(dy) > 0.0005) sendCmd({ type: "cursor_move", dx, dy });
         }
-
-        lastX = x;
-        lastY = y;
+        lastX = x; lastY = y;
       }
-
       function onEnd(id = null) {
-        if (!active) return;
-        if (pointerId !== null && id !== null && pointerId !== id) return;
-
-        const pressDuration = Date.now() - startTime;
-        clearHold();
-        active = false;
-        pointerId = null;
-
-        if (scrubMode) {
-          sendCmd({ type: "scrub_end" });
-          setScrubUI(false);
-          return;
-        }
-
-        if (!moved && pressDuration <= TAP_MAX_DURATION_MS) {
-          sendCmd({ type: "cursor_click" });
-        }
+        if (!active || (pointerId !== null && id !== null && pointerId !== id)) return;
+        const dur = Date.now() - startTime; clearHold(); active = false; pointerId = null;
+        if (scrubMode) { sendCmd({ type: "scrub_end" }); setScrubUI(false); return; }
+        if (!moved && dur <= 230) sendCmd({ type: "cursor_click" });
       }
-
       if (window.PointerEvent) {
-        pad.addEventListener("pointerdown", (e) => {
-          if (e.pointerType === "mouse" && e.button !== 0) return;
-          pad.setPointerCapture?.(e.pointerId);
-          onStart(e.clientX, e.clientY, e.pointerId);
-        });
-
-        pad.addEventListener("pointermove", (e) => {
-          if (!active) return;
-          if (scrubMode) e.preventDefault();
-          onMove(e.clientX, e.clientY, e.pointerId);
-        });
-
-        const endPointer = (e) => onEnd(e.pointerId);
-        pad.addEventListener("pointerup", endPointer);
-        pad.addEventListener("pointercancel", endPointer);
-      } else {
-        pad.addEventListener("touchstart", (e) => {
-          const t = e.touches[0];
-          onStart(t.clientX, t.clientY, t.identifier);
-        }, { passive: true });
-
-        pad.addEventListener("touchmove", (e) => {
-          if (scrubMode) e.preventDefault();
-          const t = e.touches[0];
-          onMove(t.clientX, t.clientY, t.identifier);
-        }, { passive: false });
-
-        pad.addEventListener("touchend", (e) => {
-          const t = e.changedTouches[0];
-          onEnd(t?.identifier ?? null);
-        });
-        pad.addEventListener("touchcancel", () => onEnd(null));
-
-        pad.addEventListener("mousedown", (e) => {
-          if (e.button !== 0) return;
-          onStart(e.clientX, e.clientY, "mouse");
-        });
-        window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY, "mouse"));
-        window.addEventListener("mouseup", () => onEnd("mouse"));
+        pad.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button !== 0) return; pad.setPointerCapture?.(e.pointerId); onStart(e.clientX, e.clientY, e.pointerId); });
+        pad.addEventListener("pointermove", e => { if (!active) return; if (scrubMode) e.preventDefault(); onMove(e.clientX, e.clientY, e.pointerId); });
+        pad.addEventListener("pointerup", e => onEnd(e.pointerId)); pad.addEventListener("pointercancel", e => onEnd(e.pointerId));
       }
     })();
+
+    renderHub();
   </script>
 </body>
 </html>
