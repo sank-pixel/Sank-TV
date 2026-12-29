@@ -7,174 +7,255 @@
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: #07090e;
-      --surface: rgba(24, 28, 38, 0.78);
-      --surface-2: rgba(38, 44, 60, 0.88);
-      --text: #f5f7fb;
-      --muted: #a4b0c4;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --border: rgba(255, 255, 255, 0.14);
+      /* Apple Official Dark & tvOS Color Palette */
+      --bg: #000000;
+      --bg-elevated: #141416;
+      --glass: rgba(28, 28, 30, 0.72);
+      --glass-strong: rgba(44, 44, 46, 0.86);
+      --glass-focus: #ffffff;
+      --text: #ffffff;
+      --text-inv: #000000;
+      --muted: rgba(235, 235, 245, 0.6);
+      --accent: #0A84FF;
+      --accent-hover: #409CFF;
+      --ok: #30D158;
+      --warn: #FF9F0A;
+      --border: rgba(255, 255, 255, 0.12);
+      --safe-y: clamp(22px, 5.5vh, 60px);
+      --safe-x: clamp(20px, 6vw, 80px);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Tahoma, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Tahoma, sans-serif;
       background:
-        radial-gradient(ellipse at 50% -10%, rgba(56, 189, 248, 0.18), transparent 55%),
-        radial-gradient(ellipse at 85% 20%, rgba(129, 140, 248, 0.14), transparent 50%),
+        radial-gradient(ellipse at 50% -20%, rgba(255, 255, 255, 0.07), transparent 60%),
+        radial-gradient(ellipse at 85% 15%, rgba(10, 132, 255, 0.08), transparent 55%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     body.remote-fs .topbar { display: none; }
 
+    /* Apple Liquid Glass Topbar */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 22px; border-bottom: 1px solid var(--border);
-      background: rgba(7, 9, 14, 0.72); backdrop-filter: blur(22px) saturate(150%);
+      padding: 16px var(--safe-x);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(18, 18, 20, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       position: sticky; top: 0; z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-    .brand-dot {
-      width: 12px; height: 12px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.18rem; letter-spacing: -0.02em; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: grid; place-items: center;
+      color: #ffffff;
     }
     .status {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--muted);
-      background: var(--surface); padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 500;
+      color: var(--muted); background: var(--glass);
+      padding: 7px 15px; border-radius: 999px; border: 1px solid var(--border);
     }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
-    .status.connected .status-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #636366; }
+    .status.connected .status-dot { background: var(--ok); box-shadow: 0 0 10px rgba(48, 209, 88, 0.7); }
     .status.connected { color: var(--text); }
 
-    .container { max-width: 1240px; margin: 0 auto; padding: 22px 18px 40px; }
+    /* tvOS Safe Area Container */
+    .container {
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: var(--safe-y) var(--safe-x);
+    }
     body.remote-fs .container { max-width: none; padding: 12px; }
     .screen { display: none; }
     .screen.active { display: block; }
 
-    .hero-title { font-size: 2rem; margin: 0 0 8px; font-weight: 800; }
-    .hero-sub { color: var(--muted); margin: 0 0 22px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+    .hero-title { font-size: clamp(1.8rem, 2.8vw, 2.5rem); margin: 0 0 8px; font-weight: 700; letter-spacing: -0.025em; }
+    .hero-sub { color: var(--muted); margin: 0 0 28px; font-size: 1.05rem; }
+
+    /* tvOS Focus Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 40px; }
 
     .card {
-      background: linear-gradient(165deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--border); border-radius: 26px; padding: 24px;
-      cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease;
-      text-align: right; color: var(--text);
+      background: linear-gradient(165deg, rgba(44, 44, 46, 0.82), rgba(28, 28, 30, 0.82));
+      border: 1px solid var(--border); border-radius: 28px; padding: 30px;
+      cursor: pointer; text-align: right; color: var(--text);
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
     .card:hover, .card.virtual-hover {
-      transform: translateY(-4px) scale(1.015);
-      border-color: var(--accent);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      transform: scale(1.03);
+      background: var(--glass-focus);
+      color: var(--text-inv);
+      border-color: #ffffff;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
     }
-    .card h3 { margin: 10px 0 6px; font-size: 1.25rem; }
-    .card p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .card:hover p, .card.virtual-hover p { color: rgba(0, 0, 0, 0.68); }
+    .card:hover .badge, .card.virtual-hover .badge {
+      background: rgba(0, 0, 0, 0.08); color: var(--text-inv); border-color: rgba(0, 0, 0, 0.16);
+    }
+    .card h3 { margin: 16px 0 8px; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.015em; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 0.96rem; }
 
     .badge {
-      display: inline-block; font-size: 0.78rem; padding: 4px 11px; border-radius: 999px;
-      background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35);
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.78rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      background: rgba(48, 209, 88, 0.15); color: var(--ok); border: 1px solid rgba(48, 209, 88, 0.32);
     }
-    .badge.blue { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: rgba(56, 189, 248, 0.38); }
+    .badge.blue { background: rgba(10, 132, 255, 0.16); color: var(--accent-hover); border-color: rgba(10, 132, 255, 0.35); }
 
+    /* Apple Pill & Liquid Glass Buttons */
     .btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 16px; padding: 11px 16px; font-size: 0.95rem; cursor: pointer;
-      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--glass);
+      color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 11px 20px; font-size: 0.94rem; font-weight: 600;
+      letter-spacing: -0.01em; cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
-    .btn:hover, .btn.virtual-hover { background: var(--accent); color: #05101c; border-color: var(--accent); font-weight: 700; }
+    .btn:hover, .btn.virtual-hover {
+      transform: scale(1.04);
+      background: var(--glass-focus);
+      color: var(--text-inv);
+      border-color: #ffffff;
+    }
     .btn:active { transform: scale(0.96); }
-    .btn.primary { background: linear-gradient(135deg, var(--accent), #60a5fa); color: #05101c; font-weight: 700; border: none; }
-    .btn.active-tab { background: rgba(56, 189, 248, 0.24); border-color: var(--accent); color: #e0f2fe; font-weight: 700; }
+    .btn.primary { background: var(--accent); color: #ffffff; border-color: transparent; }
+    .btn.primary:hover, .btn.primary.virtual-hover { background: var(--accent-hover); color: #ffffff; }
+    .btn.active-tab { background: #ffffff; color: #000000; border-color: transparent; }
 
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .ico {
+      width: 17px; height: 17px; flex-shrink: 0;
+      stroke: currentColor; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .ico-lg { width: 28px; height: 28px; }
+
+    /* tvOS Segmented Floating Navigation */
+    .tv-nav-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 24px;
+    }
+    .nav-cluster {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 6px; border-radius: 999px;
+      background: rgba(28, 28, 30, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .nav-cluster .btn { border: none; background: transparent; padding: 9px 17px; }
+    .nav-cluster .btn.active-tab,
+    .nav-cluster .btn:hover,
+    .nav-cluster .btn.virtual-hover { background: #ffffff; color: #000000; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
 
     .code-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2.4rem;
-      letter-spacing: 0.25em; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 22px; padding: 18px 28px; display: inline-block; user-select: all; margin: 12px 0 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2.5rem; font-weight: 700;
+      letter-spacing: 0.25em; background: var(--glass-strong);
+      border: 1px solid var(--border); border-radius: 24px; padding: 20px 32px;
+      display: inline-block; user-select: all; margin: 14px 0 20px;
     }
 
     input[type="text"], input[type="password"], input:not([type]) {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 16px; padding: 11px 14px; font-size: 0.96rem; outline: none;
+      background: rgba(28, 28, 30, 0.9);
+      color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 12px 18px; font-size: 0.95rem; outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease;
     }
-    input:focus { border-color: var(--accent); }
-    .code-input { text-transform: uppercase; letter-spacing: 0.2em; font-size: 1.2rem; width: 150px; text-align: center; }
+    input:focus { border-color: var(--accent); background: rgba(44, 44, 46, 0.95); }
+    .code-input { text-transform: uppercase; letter-spacing: 0.2em; font-size: 1.15rem; font-weight: 700; width: 155px; text-align: center; }
 
+    /* Apple TV Media Hub */
     .yt-hub {
-      margin-top: 20px;
-      background: rgba(16, 20, 30, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 18px;
-      backdrop-filter: blur(18px);
+      background: rgba(20, 20, 22, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 32px;
+      padding: 26px;
     }
-    .yt-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
-    .yt-search { flex: 1; min-width: 220px; }
-    .yt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .yt-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
+    .yt-search { flex: 1; min-width: 220px; cursor: pointer; }
 
+    /* tvOS Grid Spacing */
     .yt-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      column-gap: 40px;
+      row-gap: 48px;
     }
     .yt-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
-      overflow: hidden; cursor: pointer; text-align: right; color: var(--text);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      display: flex; flex-direction: column;
+      background: transparent; border: none; padding: 0;
+      cursor: pointer; text-align: right; color: var(--text);
+      display: flex; flex-direction: column; gap: 14px;
+      transition: transform 0.2s ease;
     }
     .yt-card:hover, .yt-card.virtual-hover {
-      transform: translateY(-5px) scale(1.02);
-      border-color: var(--accent);
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+      transform: scale(1.05);
     }
-    .yt-thumb-wrap { position: relative; aspect-ratio: 16 / 9; background: #0d111a; overflow: hidden; }
+    .yt-thumb-wrap {
+      position: relative; aspect-ratio: 16 / 9; border-radius: 22px;
+      background: #1c1c1e; overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.2s ease;
+    }
+    .yt-card:hover .yt-thumb-wrap,
+    .yt-card.virtual-hover .yt-thumb-wrap {
+      border-color: #ffffff;
+    }
     .yt-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
     .yt-duration {
-      position: absolute; left: 8px; bottom: 8px; background: rgba(5, 8, 14, 0.85);
-      border: 1px solid rgba(255,255,255,0.16); color: #fff; font-size: 0.75rem;
-      padding: 2px 7px; border-radius: 8px; font-family: ui-monospace, monospace;
+      position: absolute; left: 10px; bottom: 10px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff; font-size: 0.75rem; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; font-family: ui-monospace, monospace;
     }
-    .yt-meta { padding: 12px 14px 14px; }
+    .yt-meta { padding: 0 4px; }
     .yt-title {
-      font-weight: 700; font-size: 0.96rem; line-height: 1.35; margin: 0 0 6px;
+      font-weight: 600; font-size: 0.98rem; line-height: 1.38; margin: 0 0 6px;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .yt-channel-line { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 0.83rem; }
+    .yt-channel-line { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.84rem; }
     .yt-avatar {
-      width: 24px; height: 24px; border-radius: 50%; display: inline-flex;
-      align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;
-      color: #06101c; background: linear-gradient(135deg, var(--accent), var(--accent-2)); flex-shrink: 0;
+      width: 22px; height: 22px; border-radius: 50%; display: inline-flex;
+      align-items: center; justify-content: center; font-weight: 700; font-size: 0.72rem;
+      color: #ffffff; background: #3a3a3c; flex-shrink: 0;
     }
 
     .channel-card {
-      display: flex; align-items: center; gap: 12px; padding: 16px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      display: flex; align-items: center; gap: 14px; padding: 18px 22px;
+      background: var(--glass);
+      border: 1px solid var(--border); border-radius: 24px;
       cursor: pointer; text-align: right; color: var(--text);
-      transition: transform 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
     }
-    .channel-card:hover, .channel-card.virtual-hover { transform: translateY(-3px); border-color: var(--accent); }
+    .channel-card:hover, .channel-card.virtual-hover {
+      transform: scale(1.04); background: #ffffff; color: #000000;
+    }
+    .channel-card:hover .hint, .channel-card.virtual-hover .hint { color: rgba(0, 0, 0, 0.65); }
     .channel-avatar-lg {
       width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center;
-      justify-content: center; font-weight: 800; font-size: 1.2rem; color: #06101c;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2)); flex-shrink: 0;
+      justify-content: center; font-weight: 700; font-size: 1.2rem; color: #ffffff;
+      background: #2c2c2e; border: 1px solid rgba(255,255,255,0.16); flex-shrink: 0;
     }
     .channel-header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 12px 14px; margin-bottom: 12px; border-radius: 18px;
-      background: var(--surface-2); border: 1px solid var(--border);
+      gap: 12px; padding: 14px 20px; margin-bottom: 22px; border-radius: 22px;
+      background: var(--glass-strong); border: 1px solid var(--border);
     }
 
+    /* Apple TV Video Player & HUD */
     .player-wrap {
       position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
-      border-radius: 26px; overflow: hidden; border: 1px solid var(--border); direction: ltr;
+      border-radius: 28px; overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85); direction: ltr;
     }
     .player-wrap:fullscreen, .player-wrap:-webkit-full-screen, .player-wrap.pseudo-fs {
       position: fixed !important; inset: 0 !important; width: 100vw !important;
@@ -187,19 +268,22 @@
     .video-shield { position: absolute; inset: 0; z-index: 10; cursor: pointer; }
 
     .center-pulse {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.7);
-      width: 84px; height: 84px; border-radius: 50%; background: rgba(7, 9, 14, 0.8);
-      border: 2px solid rgba(255, 255, 255, 0.25); display: flex; align-items: center;
-      justify-content: center; font-size: 2.2rem; color: #fff; z-index: 28; opacity: 0; pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.72);
+      width: 82px; height: 82px; border-radius: 50%;
+      background: rgba(28, 28, 30, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.25); display: flex; align-items: center;
+      justify-content: center; color: #fff; z-index: 28; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .center-pulse.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
     .seek-pulse {
       position: absolute; top: 50%; transform: translateY(-50%) scale(0.85);
-      padding: 16px 22px; border-radius: 999px; background: rgba(7, 9, 14, 0.88);
-      border: 2px solid var(--accent); color: #fff; font-size: 1.35rem; font-weight: 800;
-      z-index: 29; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+      padding: 14px 22px; border-radius: 999px;
+      background: rgba(28, 28, 30, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.3); color: #fff;
+      font-size: 1.2rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
+      z-index: 29; opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease;
       direction: ltr;
     }
     .seek-pulse.left { left: 10%; }
@@ -207,138 +291,234 @@
     .seek-pulse.show { opacity: 1; transform: translateY(-50%) scale(1); }
 
     .tv-hud {
-      position: absolute; left: 0; right: 0; bottom: 0; z-index: 25;
-      padding: 28px 20px 18px;
-      background: linear-gradient(to top, rgba(5, 8, 15, 0.96) 0%, rgba(5, 8, 15, 0.65) 62%, transparent 100%);
-      display: flex; flex-direction: column; gap: 12px; opacity: 0; transform: translateY(10px);
-      transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; direction: ltr;
+      position: absolute; left: 24px; right: 24px; bottom: 22px; z-index: 25;
+      padding: 16px 22px; border-radius: 26px;
+      background: rgba(24, 24, 26, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex; flex-direction: column; gap: 14px; opacity: 0; transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; direction: ltr;
     }
     .tv-hud.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
     .hud-timeline {
-      width: 100%; height: 16px; background: rgba(255, 255, 255, 0.2); border-radius: 999px;
-      position: relative; cursor: pointer; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16);
+      width: 100%; height: 8px; background: rgba(255, 255, 255, 0.22); border-radius: 999px;
+      position: relative; cursor: pointer; overflow: hidden;
     }
     .hud-progress {
       position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; pointer-events: none;
+      background: #ffffff; border-radius: 999px; pointer-events: none;
     }
     .hud-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .hud-group { display: flex; align-items: center; gap: 10px; }
     .hud-btn {
-      background: rgba(255, 255, 255, 0.13); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 15px; padding: 10px 16px; font-size: 1.05rem; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 46px;
+      background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px; padding: 10px 16px; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-width: 48px; min-height: 44px;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .hud-btn:hover, .hud-btn.virtual-hover { background: var(--accent); color: #05101c; border-color: var(--accent); }
-    .hud-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1rem; color: #e2e8f0; padding: 0 6px; }
+    .hud-btn:hover, .hud-btn.virtual-hover { background: #ffffff; color: #000000; border-color: #ffffff; }
+    .hud-time { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; color: rgba(255,255,255,0.88); padding: 0 6px; }
 
     .cache-banner {
-      position: absolute; top: 14px; right: 14px; z-index: 15; background: rgba(7, 9, 14, 0.85);
-      border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 0.84rem;
-      pointer-events: none; direction: rtl;
+      position: absolute; top: 18px; right: 20px; z-index: 15;
+      background: rgba(24, 24, 26, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px;
+      padding: 6px 15px; font-size: 0.82rem; pointer-events: none; direction: rtl;
     }
     .scrub-hud {
-      position: absolute; inset: auto 0 85px 0; margin: 0 auto; width: fit-content; z-index: 30;
-      background: rgba(7, 9, 14, 0.94); border: 2px solid var(--accent); color: var(--text);
-      padding: 12px 24px; border-radius: 999px; font-size: 1.25rem; font-weight: 700; display: none; pointer-events: none;
+      position: absolute; inset: auto 0 118px 0; margin: 0 auto; width: fit-content; z-index: 30;
+      background: rgba(24, 24, 26, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.35); color: var(--text);
+      padding: 10px 22px; border-radius: 999px; font-size: 1.15rem; font-weight: 700;
+      display: none; align-items: center; gap: 8px; pointer-events: none;
     }
-    .scrub-hud.active { display: block; }
+    .scrub-hud.active { display: inline-flex; }
+
+    /* Apple TV On-Screen Keyboard (High FPS / Lightweight) */
+    .tv-kb-backdrop {
+      position: fixed; inset: 0; z-index: 9995;
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 24px var(--safe-x) 36px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+    .tv-kb-backdrop.open { display: flex; }
+
+    .tv-kb {
+      width: 100%; max-width: 980px;
+      background: rgba(24, 24, 26, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 30px; padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+      display: flex; flex-direction: column; gap: 12px;
+      transform: translateZ(0);
+      contain: layout style paint;
+    }
+    .tv-kb-top { display: flex; align-items: center; gap: 10px; }
+    .tv-kb-preview {
+      flex: 1; background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px; padding: 12px 18px;
+      font-size: 1.05rem; color: #fff; min-height: 46px;
+      display: flex; align-items: center;
+    }
+    .tv-kb-rows { display: flex; flex-direction: column; gap: 8px; direction: ltr; }
+    .tv-kb-row { display: flex; justify-content: center; gap: 7px; flex-wrap: nowrap; }
+    .tv-kb-key {
+      flex: 1; min-width: 0; height: 52px; border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(58, 58, 60, 0.85);
+      color: #fff; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+    }
+    .tv-kb-key:hover, .tv-kb-key.virtual-hover {
+      background: #ffffff; color: #000000;
+    }
+    .tv-kb-key.wide { flex: 1.65; font-size: 0.92rem; }
+    .tv-kb-key.space { flex: 4.5; }
+    .tv-kb-key.accent { background: var(--accent); color: #fff; border-color: transparent; }
+    .tv-kb-key.accent:hover, .tv-kb-key.accent.virtual-hover { background: var(--accent-hover); color: #fff; }
 
     #tvCursor {
-      position: fixed; top: 0; left: 0; width: 48px; height: 48px; pointer-events: none;
+      position: fixed; top: 0; left: 0; width: 44px; height: 44px; pointer-events: none;
       z-index: 2147483647; opacity: 0; will-change: transform;
       transform: translate3d(50vw, 50vh, 0) translate(-6px, -6px);
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.7)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9));
     }
     #tvCursor.visible { opacity: 1; }
     #tvCursor.clicking {
-      transition: transform 0.12s ease;
-      transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-6px, -6px) scale(0.82);
+      transition: transform 0.1s ease;
+      transform: translate3d(var(--cx, 50vw), var(--cy, 50vh), 0) translate(-6px, -6px) scale(0.84);
     }
 
-    .remote-layout { max-width: 580px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100vh - 96px); gap: 10px; }
+    /* Remote Layout */
+    .remote-layout { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100vh - 110px); gap: 12px; }
     body.remote-fs .remote-layout { max-width: none; min-height: calc(100dvh - 24px); }
     body.remote-fs .remote-setup { display: none; }
-    .remote-exit-btn { display: none; align-self: flex-start; padding: 10px 14px; font-size: 0.92rem; }
+    .remote-exit-btn { display: none; align-self: flex-start; padding: 10px 16px; font-size: 0.9rem; }
     body.remote-fs .remote-exit-btn { display: inline-flex; }
 
-    .three-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; direction: ltr; }
-    .three-btns .btn { padding: 14px 4px; font-size: 0.92rem; font-weight: 700; border-radius: 16px; text-align: center; }
+    .three-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; direction: ltr; }
+    .three-btns .btn { padding: 14px 4px; font-size: 0.85rem; font-weight: 600; border-radius: 999px; text-align: center; }
 
     .volume-bar {
-      display: flex; align-items: center; gap: 10px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 18px; padding: 10px 14px;
+      display: flex; align-items: center; gap: 12px; background: var(--glass);
+      border: 1px solid var(--border); border-radius: 999px; padding: 10px 16px;
     }
-    .vol-step-btn { padding: 8px 12px; border-radius: 12px; font-size: 0.96rem; font-weight: 700; line-height: 1; }
-    .vol-slider { flex: 1; accent-color: var(--accent); height: 6px; cursor: pointer; direction: ltr; }
-    .vol-value { min-width: 46px; text-align: center; font-family: ui-monospace, monospace; font-size: 0.92rem; font-weight: 700; color: var(--accent); }
+    .vol-step-btn { padding: 7px 13px; border-radius: 999px; font-size: 0.92rem; font-weight: 700; line-height: 1; }
+    .vol-slider { flex: 1; accent-color: #ffffff; height: 5px; cursor: pointer; direction: ltr; }
+    .vol-value { min-width: 46px; text-align: center; font-family: ui-monospace, monospace; font-size: 0.9rem; font-weight: 700; color: var(--text); }
 
     .touchpad {
       flex: 1; min-height: 240px;
-      background: linear-gradient(180deg, rgba(28, 36, 52, 0.85) 0%, rgba(12, 16, 26, 0.94) 100%);
-      border: 2px dashed rgba(56, 189, 248, 0.4); border-radius: 28px;
+      background: linear-gradient(180deg, rgba(44, 44, 46, 0.85) 0%, rgba(20, 20, 22, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 34px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 20px; touch-action: none; user-select: none;
+      text-align: center; padding: 24px; touch-action: none; user-select: none;
       -webkit-user-select: none; cursor: grab; position: relative; overflow: hidden;
     }
     .touchpad:active, .touchpad.scrubbing {
       border-color: var(--warn);
-      background: linear-gradient(180deg, rgba(56, 42, 18, 0.88) 0%, rgba(20, 16, 10, 0.95) 100%);
+      background: linear-gradient(180deg, rgba(58, 44, 24, 0.9) 0%, rgba(20, 20, 22, 0.98) 100%);
     }
-    .touchpad-icon { font-size: 2.2rem; margin-bottom: 8px; opacity: 0.88; }
-    .touchpad-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
-    .hint { color: var(--muted); font-size: 0.86rem; line-height: 1.45; margin: 0; }
+    .touchpad-ring {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid; place-items: center; margin-bottom: 12px; color: var(--muted);
+    }
+    .touchpad-title { font-weight: 600; font-size: 1.06rem; margin-bottom: 6px; }
+    .hint { color: var(--muted); font-size: 0.86rem; line-height: 1.48; margin: 0; }
     .api-box {
-      display: none; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
-      padding: 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border);
+      display: none; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+      padding: 14px 18px; border-radius: 24px; background: var(--glass-strong); border: 1px solid var(--border);
     }
     .api-box.open { display: flex; }
   </style>
 </head>
 <body>
   <svg id="tvCursor" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 2L20 12L12 14L9 22L4 2Z" fill="#38bdf8" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M4 2L20 12L12 14L9 22L4 2Z" fill="#ffffff" stroke="#000000" stroke-width="2.2" stroke-linejoin="round"/>
   </svg>
 
   <header class="topbar">
-    <div class="brand"><span class="brand-dot"></span><span>Sank TV</span></div>
+    <div class="brand">
+      <span class="brand-mark">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="3"/><path d="M8 21h8"/></svg>
+      </span>
+      <span>Sank TV</span>
+    </div>
     <div id="statusBadge" class="status"><span class="status-dot"></span><span id="statusText">غير متصل</span></div>
   </header>
 
   <main class="container">
     <!-- البداية -->
     <section id="screen-home" class="screen active">
-      <h1 class="hero-title">Sank TV • Apple TV Edition</h1>
-      <p class="hero-sub">اختر شاشة التلفزيون لعرض يوتيوب والمشغّل، أو الريموت اللمسي للتحكم بالماوس.</p>
+      <h1 class="hero-title">Sank TV</h1>
+      <p class="hero-sub">اختر شاشة التلفزيون للعرض، أو الريموت اللمسي للتحكم.</p>
       <div class="grid-2">
         <button class="card" onclick="enterTV()">
-          <span class="badge">TV</span>
+          <span class="badge">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8"/></svg>
+            <span>Display</span>
+          </span>
           <h3>تلفزيون (TV)</h3>
-          <p>واجهة يوتيوب المرسومة (فيديوهات، قنوات، وبحث) + مشغّل تتحكم به بمؤشر الريموت.</p>
+          <p>تصفح الفيديوهات والقنوات وتشغيل البث ضمن منطقة العرض الآمنة مع مؤشر لاسلكي.</p>
         </button>
         <button class="card" onclick="enterRemote()">
-          <span class="badge blue">Touchpad</span>
+          <span class="badge blue">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="17" r="1"/></svg>
+            <span>Touchpad</span>
+          </span>
           <h3>ريموت (Remote)</h3>
-          <p>لوح لمسي لتحريك الماوس على التلفزيون، مؤشر صوت، إرسال API، وملء الريموت.</p>
+          <p>لوح لمسي لتحريك المؤشر، مؤشر صوت، إرسال API، ووضع ملء الشاشة.</p>
         </button>
       </div>
     </section>
 
     <!-- شاشة التلفزيون الرئيسية -->
     <section id="screen-tv" class="screen">
-      <div class="row">
-        <button class="btn" onclick="goHome()">الرئيسية</button>
-        <span class="badge blue">الرمز: <strong id="tvCodeMini">------</strong></span>
-        <button class="btn primary" onclick="openTVApp('player')">🎬 فتح المشغّل</button>
-        <button class="btn" onclick="openTVApp('pair')">🔗 ربط ريموت</button>
+      <div class="tv-nav-bar">
+        <div class="nav-cluster">
+          <button id="tabVideos" class="btn active-tab" onclick="switchHubTab('videos')">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>الفيديوهات</span>
+          </button>
+          <button id="tabChannels" class="btn" onclick="switchHubTab('channels')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 10l6 2-6 2v-4z"/></svg>
+            <span>القنوات</span>
+          </button>
+          <button class="btn" onclick="openTVApp('player')">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9"/></svg>
+            <span>المشغّل</span>
+          </button>
+        </div>
+
+        <div class="nav-cluster">
+          <button class="btn" onclick="toggleApiBox()">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg>
+            <span>API</span>
+          </button>
+          <button class="btn" onclick="openTVApp('pair')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>الرمز: <strong id="tvCodeMini">------</strong></span>
+          </button>
+          <button class="btn" onclick="goHome()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            <span>الرئيسية</span>
+          </button>
+        </div>
       </div>
 
       <div class="yt-hub">
         <div class="yt-toolbar">
-          <input id="ytSearchInput" class="yt-search" placeholder="ابحث في الفيديوهات والقنوات بالماوس..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') runOnlineSearchIfKey()" />
-          <button class="btn primary" onclick="runOnlineSearchIfKey()">بحث</button>
-          <button class="btn" onclick="toggleApiBox()">🔑 API</button>
+          <input id="ytSearchInput" class="yt-search" placeholder="اضغط هنا لفتح لوحة مفاتيح التلفزيون (عربي / EN)..." readonly onfocus="openTVKeyboard(this)" onclick="openTVKeyboard(this)" />
+          <button class="btn primary" onclick="runOnlineSearchIfKey()">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span>بحث</span>
+          </button>
         </div>
 
         <div id="apiBox" class="api-box">
@@ -347,31 +527,29 @@
           <button class="btn" onclick="clearApiKey()">مسح المفتاح</button>
         </div>
 
-        <div class="yt-tabs">
-          <button id="tabVideos" class="btn active-tab" onclick="switchHubTab('videos')">🎬 الفيديوهات</button>
-          <button id="tabChannels" class="btn" onclick="switchHubTab('channels')">📺 القنوات</button>
-        </div>
-
         <div id="channelHeader" class="channel-header" style="display:none;">
           <div>
             <strong id="channelHeaderTitle">اسم القناة</strong>
             <div id="channelHeaderSub" class="hint">فيديوهات القناة</div>
           </div>
-          <button class="btn" onclick="exitChannelView()">← كل القنوات</button>
+          <button class="btn" onclick="exitChannelView()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            <span>كل القنوات</span>
+          </button>
         </div>
 
         <div id="ytResults" class="yt-grid"></div>
-        <p id="tvHubLog" class="hint" style="margin-top:12px;">جاهز — يمكنك البحث محلياً أو عبر API / Proxy أو إرسال مفتاح API من الريموت.</p>
+        <p id="tvHubLog" class="hint" style="margin-top:24px;">جاهز — يمكنك البحث محلياً أو عبر API / Proxy أو إرسال مفتاح API من الريموت.</p>
       </div>
     </section>
 
     <!-- ربط التلفزيون -->
     <section id="screen-tv-pair" class="screen">
       <div class="row">
-        <button class="btn" onclick="openTVApp('home')">رجوع إلى يوتيوب TV</button>
-        <button class="btn" onclick="openTVApp('player')">فتح المشغّل</button>
+        <button class="btn" onclick="openTVApp('home')">رجوع إلى الواجهة</button>
+        <button class="btn primary" onclick="openTVApp('player')">فتح المشغّل</button>
       </div>
-      <h2>توصيل ريموت</h2>
+      <h2 class="hero-title" style="margin-top:16px;">توصيل ريموت</h2>
       <p class="hint">افتح الموقع في الجوال واختر <strong>ريموت</strong> ثم اكتب الرمز:</p>
       <div id="tvCodeDisplay" class="code-box">------</div>
       <div class="row">
@@ -383,18 +561,45 @@
 
     <!-- المشغّل -->
     <section id="screen-tv-player" class="screen">
-      <div class="row">
-        <button class="btn" onclick="openTVApp('home')">📺 يوتيوب TV</button>
-        <button class="btn" onclick="openTVApp('pair')">الرمز: <span id="tvCodePlayer">------</span></button>
-        <button id="tvFsBtn" class="btn primary" onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
-        <button class="btn" onclick="clearTempCache()">🗑️ مسح الكاش</button>
+      <div class="tv-nav-bar">
+        <div class="nav-cluster">
+          <button class="btn" onclick="openTVApp('home')">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            <span>الواجهة</span>
+          </button>
+          <button class="btn" onclick="openTVApp('pair')">
+            <span>الرمز: <strong id="tvCodePlayer">------</strong></span>
+          </button>
+        </div>
+        <div class="nav-cluster">
+          <button id="tvFsBtn" class="btn primary" onclick="toggleFullscreen()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span>ملء الشاشة</span>
+          </button>
+          <button class="btn" onclick="clearTempCache()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+            <span>مسح الكاش</span>
+          </button>
+        </div>
       </div>
+
       <div id="playerWrap" class="player-wrap">
         <div id="cacheBanner" class="cache-banner">الكاش: جاهز</div>
-        <div id="scrubHud" class="scrub-hud">⏱️ 00:00</div>
-        <div id="centerPulse" class="center-pulse">⏯️</div>
-        <div id="seekPulseLeft" class="seek-pulse left">⏪ -5s</div>
-        <div id="seekPulseRight" class="seek-pulse right">+5s ⏩</div>
+        <div id="scrubHud" class="scrub-hud">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span id="scrubHudText">00:00</span>
+        </div>
+        <div id="centerPulse" class="center-pulse">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </div>
+        <div id="seekPulseLeft" class="seek-pulse left">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
+          <span>-5s</span>
+        </div>
+        <div id="seekPulseRight" class="seek-pulse right">
+          <span>+5s</span>
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
+        </div>
 
         <video id="directVideo" playsinline></video>
         <div id="ytPlayer" style="display:none;"></div>
@@ -406,19 +611,26 @@
           </div>
           <div class="hud-controls">
             <div class="hud-group">
-              <button id="hudPlayBtn" class="hud-btn" onclick="togglePlayPause()">⏯️</button>
-              <button class="hud-btn" onclick="seekRelative(-5, true)">⏪ 5s</button>
-              <button class="hud-btn" onclick="seekRelative(5, true)">5s ⏩</button>
-              <button id="hudMuteBtn" class="hud-btn" onclick="toggleMutePlayer()">🔊</button>
+              <button id="hudPlayBtn" class="hud-btn" onclick="togglePlayPause()" aria-label="تشغيل أو إيقاف">
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <button class="hud-btn" onclick="seekRelative(-5, true)">-5s</button>
+              <button class="hud-btn" onclick="seekRelative(5, true)">+5s</button>
+              <button id="hudMuteBtn" class="hud-btn" onclick="toggleMutePlayer()" aria-label="كتم الصوت">
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+              </button>
               <span id="hudTimeText" class="hud-time">00:00 / 00:00</span>
             </div>
             <div class="hud-group">
-              <button class="hud-btn" onclick="toggleFullscreen()">⛶ تكبير</button>
+              <button class="hud-btn" onclick="toggleFullscreen()">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                <span>تكبير</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
-      <p id="tvLog" class="hint" style="margin-top:10px;">ضغطة واحدة لإيقاف/تشغيل الفيديو • دبل كليك يمين أو يسار الفيديو للتقديم والترجيع.</p>
+      <p id="tvLog" class="hint" style="margin-top:14px;">ضغطة واحدة لإيقاف/تشغيل الفيديو • دبل كليك يمين أو يسار الفيديو للتقديم والترجيع.</p>
     </section>
 
     <!-- الريموت -->
@@ -429,40 +641,42 @@
             <button class="btn" onclick="goHome()">الرئيسية</button>
             <input id="remoteCodeInput" class="code-input" maxlength="6" autocapitalize="characters" placeholder="A1B2C3" />
             <button class="btn primary" onclick="connectRemote()">اتصال</button>
-            <button id="remoteFsBtn" class="btn" onclick="toggleRemoteFullscreen()">⛶ ملء الريموت</button>
+            <button id="remoteFsBtn" class="btn" onclick="toggleRemoteFullscreen()">ملء الريموت</button>
           </div>
 
           <div class="row">
             <input id="urlInput" style="flex:1; min-width:160px;" placeholder="رابط فيديو .mp4 أو يوتيوب (أو أضفه لمكتبة التلفزيون)" />
             <button class="btn primary" onclick="sendVideo()">تشغيل</button>
-            <button class="btn" onclick="addCustomVideoToHubRemote()">+ للمكتبة</button>
+            <button class="btn" onclick="addCustomVideoToHubRemote()">للمكتبة</button>
           </div>
 
           <div class="row" style="margin-bottom:0;">
             <input id="remoteApiKeyInput" type="password" style="flex:1; min-width:160px;" placeholder="الصق YouTube API Key لإرساله للتلفزيون" />
-            <button class="btn" onclick="sendApiKeyToTV()">🔑 إرسال API</button>
+            <button class="btn" onclick="sendApiKeyToTV()">إرسال API</button>
           </div>
         </div>
 
-        <button class="btn remote-exit-btn" onclick="toggleRemoteFullscreen(false)">🗗 خروج من ملء الريموت</button>
+        <button class="btn remote-exit-btn" onclick="toggleRemoteFullscreen(false)">خروج من ملء الريموت</button>
 
         <div class="three-btns">
-          <button class="btn" onclick="sendCmd({ type: 'seek', delta: -5 })">⏪ -5s</button>
-          <button class="btn" onclick="sendCmd({ type: 'toggle_play' })">⏯️ تشغيل</button>
-          <button class="btn" onclick="sendCmd({ type: 'toggle_mute' })">🔇 كتم</button>
-          <button class="btn" onclick="sendCmd({ type: 'seek', delta: 5 })">+5s ⏩</button>
-          <button class="btn primary" onclick="sendCmd({ type: 'toggle_fullscreen' })">⛶ تكبير</button>
+          <button class="btn" onclick="sendCmd({ type: 'seek', delta: -5 })">-5s</button>
+          <button class="btn" onclick="sendCmd({ type: 'toggle_play' })">تشغيل</button>
+          <button class="btn" onclick="sendCmd({ type: 'toggle_mute' })">كتم</button>
+          <button class="btn" onclick="sendCmd({ type: 'seek', delta: 5 })">+5s</button>
+          <button class="btn primary" onclick="sendCmd({ type: 'toggle_fullscreen' })">تكبير</button>
         </div>
 
         <div class="volume-bar">
-          <button class="btn vol-step-btn" onclick="stepVolume(-10)" title="خفض الصوت">🔉 -</button>
+          <button class="btn vol-step-btn" onclick="stepVolume(-10)" title="خفض الصوت">-</button>
           <input id="volumeSlider" class="vol-slider" type="range" min="0" max="100" value="100" oninput="onVolumeInput(this.value)" />
-          <button class="btn vol-step-btn" onclick="stepVolume(10)" title="رفع الصوت">🔊 +</button>
+          <button class="btn vol-step-btn" onclick="stepVolume(10)" title="رفع الصوت">+</button>
           <span id="volumeText" class="vol-value">100%</span>
         </div>
 
         <div id="touchpad" class="touchpad">
-          <div class="touchpad-icon">🖱️</div>
+          <div class="touchpad-ring">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+          </div>
           <div id="touchpadTitle" class="touchpad-title">لوح لمسي (Touchpad)</div>
           <p id="remoteLog" class="hint">حرّك الماوس على التلفزيون واضغط لاختيار فيديو أو قناة من يوتيوب</p>
         </div>
@@ -470,12 +684,26 @@
     </section>
   </main>
 
+  <!-- لوحة مفاتيح التلفزيون (عربي / EN / 123) -->
+  <div id="tvKeyboardBackdrop" class="tv-kb-backdrop" onclick="if(event.target===this) closeTVKeyboard()">
+    <div class="tv-kb" role="dialog" aria-label="لوحة مفاتيح التلفزيون">
+      <div class="tv-kb-top">
+        <div id="tvKbPreview" class="tv-kb-preview" dir="rtl"></div>
+        <button type="button" class="btn" onclick="toggleTVKeyboardLang()">
+          <span id="tvKbLangLabel">EN</span>
+        </button>
+        <button type="button" class="btn" onclick="closeTVKeyboard()">إغلاق</button>
+      </div>
+      <div id="tvKbRows" class="tv-kb-rows"></div>
+    </div>
+  </div>
+
   <script>
     const PREFIX = "SANKTV_";
     const CACHE_NAME = "sanktv-temp-cache-v1";
     const HUB_STORAGE_KEY = "sanktv_custom_videos_v1";
     const API_KEY_STORAGE = "sanktv_yt_api_key_v1";
-    const SEARCH_PROXY_URL = ""; // اختياري: ضع رابط Cloudflare Worker هنا مثل https://sanktv-search.example.workers.dev
+    const SEARCH_PROXY_URL = "";
 
     const DEFAULT_CHANNELS = [
       { id: "ch_minecraft", name: "Minecraft & SMP", handle: "@minecraft_hub", subs: "مكتبة محلية" },
@@ -490,6 +718,31 @@
       { id: "ysz5S6PUM-U", title: "Redstone & PvP Mechanics Guide", channelId: "ch_minecraft", channelName: "Minecraft & SMP", duration: "12:40" }
     ];
 
+    const TV_KB_LAYOUTS = {
+      ar: [
+        ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"],
+        ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط", "ذ"],
+        ["ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "backspace"]
+      ],
+      en: [
+        ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+        ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+        ["z", "x", "c", "v", "b", "n", "m", "backspace"]
+      ],
+      num: [
+        ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+        ["-", "/", ":", ";", "(", ")", "$", "&", "@", "\""],
+        [".", ",", "?", "!", "'", "+", "=", "_", "backspace"]
+      ]
+    };
+
+    const SVG_PLAY = '<svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    const SVG_PAUSE = '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    const SVG_PLAY_LG = '<svg class="ico ico-lg" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    const SVG_PAUSE_LG = '<svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    const SVG_VOL = '<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+    const SVG_MUTE = '<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
     let tvCode = "", peer = null, conn = null, bc = null;
     let ytPlayer = null, ytReady = false, ytApiRequested = false;
     let mode = "direct", remoteFullscreen = false, currentBlobUrl = null, scrubBaseTime = 0;
@@ -503,6 +756,9 @@
     let onlineVideos = [];
     let customVideos = loadCustomVideos();
 
+    let tvKbTarget = null;
+    let tvKbLang = "ar";
+
     function loadCustomVideos() {
       try { return JSON.parse(localStorage.getItem(HUB_STORAGE_KEY) || "[]"); } catch { return []; }
     }
@@ -515,6 +771,7 @@
 
     function showScreen(id) {
       if (id !== "screen-remote" && remoteFullscreen) setRemoteFullscreen(false, false);
+      closeTVKeyboard();
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
     }
@@ -538,6 +795,100 @@
 
     function goHome() { cleanup(); setStatus(false, "غير متصل"); showScreen("screen-home"); }
 
+    function openTVKeyboard(inputEl) {
+      tvKbTarget = inputEl || document.getElementById("ytSearchInput");
+      if (!tvKbTarget) return;
+      document.getElementById("tvKeyboardBackdrop").classList.add("open");
+      syncTVKeyboardPreview();
+      renderTVKeyboard();
+    }
+
+    function closeTVKeyboard() {
+      document.getElementById("tvKeyboardBackdrop")?.classList.remove("open");
+    }
+
+    function toggleTVKeyboardLang() {
+      tvKbLang = tvKbLang === "ar" ? "en" : (tvKbLang === "en" ? "num" : "ar");
+      document.getElementById("tvKbLangLabel").textContent =
+        tvKbLang === "ar" ? "EN" : (tvKbLang === "en" ? "123" : "عربي");
+      renderTVKeyboard();
+    }
+
+    function syncTVKeyboardPreview() {
+      const preview = document.getElementById("tvKbPreview");
+      if (!preview || !tvKbTarget) return;
+      preview.textContent = tvKbTarget.value || "اكتب هنا...";
+      preview.dir = tvKbLang === "ar" ? "rtl" : "ltr";
+    }
+
+    function handleTVKeyPress(key) {
+      if (!tvKbTarget) return;
+      const cleanKey = key.trim();
+      if (cleanKey === "backspace") {
+        tvKbTarget.value = tvKbTarget.value.slice(0, -1);
+      } else if (cleanKey === "space") {
+        tvKbTarget.value += " ";
+      } else if (cleanKey === "clear") {
+        tvKbTarget.value = "";
+      } else if (cleanKey === "search") {
+        syncTVKeyboardPreview();
+        closeTVKeyboard();
+        handleSearchInput();
+        runOnlineSearchIfKey();
+        return;
+      } else {
+        tvKbTarget.value += key;
+      }
+      syncTVKeyboardPreview();
+      handleSearchInput();
+    }
+
+    function renderTVKeyboard() {
+      const container = document.getElementById("tvKbRows");
+      if (!container) return;
+      const rows = TV_KB_LAYOUTS[tvKbLang] || TV_KB_LAYOUTS.ar;
+      container.innerHTML = "";
+
+      rows.forEach((row) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "tv-kb-row";
+        row.forEach((k) => {
+          const clean = k.trim();
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tv-kb-key" + (clean === "backspace" ? " wide" : "");
+          btn.textContent = clean === "backspace" ? "حذف" : k;
+          btn.onclick = () => handleTVKeyPress(clean);
+          rowEl.appendChild(btn);
+        });
+        container.appendChild(rowEl);
+      });
+
+      const bottomRow = document.createElement("div");
+      bottomRow.className = "tv-kb-row";
+
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "tv-kb-key wide";
+      clearBtn.textContent = "مسح";
+      clearBtn.onclick = () => handleTVKeyPress("clear");
+
+      const spaceBtn = document.createElement("button");
+      spaceBtn.type = "button";
+      spaceBtn.className = "tv-kb-key space";
+      spaceBtn.textContent = "مسافة";
+      spaceBtn.onclick = () => handleTVKeyPress("space");
+
+      const searchBtn = document.createElement("button");
+      searchBtn.type = "button";
+      searchBtn.className = "tv-kb-key wide accent";
+      searchBtn.textContent = "بحث";
+      searchBtn.onclick = () => handleTVKeyPress("search");
+
+      bottomRow.append(clearBtn, spaceBtn, searchBtn);
+      container.appendChild(bottomRow);
+    }
+
     function wakeTvHud() {
       const hud = document.getElementById("tvHud");
       if (!hud) return;
@@ -546,10 +897,10 @@
       hudHideTimer = setTimeout(() => hud.classList.remove("visible"), 3800);
     }
 
-    function flashCenterPulse(icon) {
+    function flashCenterPulse(svgMarkup) {
       const el = document.getElementById("centerPulse");
       if (!el) return;
-      el.textContent = icon; el.classList.add("show");
+      el.innerHTML = svgMarkup; el.classList.add("show");
       clearTimeout(pulseTimer); pulseTimer = setTimeout(() => el.classList.remove("show"), 480);
     }
 
@@ -590,7 +941,7 @@
         cur.style.transform = `translate3d(${x}, ${y}, 0) translate(-6px, -6px)`;
 
         document.querySelectorAll(".virtual-hover").forEach(b => b.classList.remove("virtual-hover"));
-        const hovered = document.elementFromPoint(px, py)?.closest(".hud-btn, .yt-card, .channel-card, .card, .btn");
+        const hovered = document.elementFromPoint(px, py)?.closest(".hud-btn, .yt-card, .channel-card, .card, .btn, .tv-kb-key");
         if (hovered) hovered.classList.add("virtual-hover");
       });
     }
@@ -610,7 +961,7 @@
         seekToRatio(Math.min(1, Math.max(0, (x - rect.left) / Math.max(1, rect.width))));
         return;
       }
-      const clickable = el.closest("button, a, .card, .yt-card, .channel-card, input, [role='button']");
+      const clickable = el.closest("button, a, .card, .yt-card, .channel-card, .tv-kb-key, input, [role='button']");
       if (clickable) { clickable.focus?.(); clickable.click?.(); return; }
 
       const playerScreen = document.getElementById("screen-tv-player");
@@ -629,11 +980,11 @@
       wakeTvHud();
       const v = document.getElementById("directVideo");
       if (mode === "direct" && v) {
-        if (v.paused) { v.play().catch(() => {}); flashCenterPulse("▶️"); }
-        else { v.pause(); flashCenterPulse("⏸️"); }
+        if (v.paused) { v.play().catch(() => {}); flashCenterPulse(SVG_PLAY_LG); }
+        else { v.pause(); flashCenterPulse(SVG_PAUSE_LG); }
       } else if (ytReady && ytPlayer) {
-        if (ytPlayer.getPlayerState?.() === 1) { ytPlayer.pauseVideo(); flashCenterPulse("⏸️"); }
-        else { ytPlayer.playVideo(); flashCenterPulse("▶️"); }
+        if (ytPlayer.getPlayerState?.() === 1) { ytPlayer.pauseVideo(); flashCenterPulse(SVG_PAUSE_LG); }
+        else { ytPlayer.playVideo(); flashCenterPulse(SVG_PLAY_LG); }
       }
       syncHudState();
     }
@@ -691,8 +1042,8 @@
         cur = ytPlayer.getCurrentTime?.() || 0; dur = ytPlayer.getDuration?.() || 0;
         isPaused = ytPlayer.getPlayerState?.() !== 1; isMuted = ytPlayer.isMuted?.() || false;
       }
-      if (playBtn) playBtn.textContent = isPaused ? "▶️" : "⏸️";
-      if (muteBtn) muteBtn.textContent = isMuted ? "🔇" : "🔊";
+      if (playBtn) playBtn.innerHTML = isPaused ? SVG_PLAY : SVG_PAUSE;
+      if (muteBtn) muteBtn.innerHTML = isMuted ? SVG_MUTE : SVG_VOL;
       if (progress) progress.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100)}%` : "0%";
       if (timeText) timeText.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
     }
@@ -803,7 +1154,8 @@
     function isPseudoFs() { return Boolean(document.getElementById("playerWrap")?.classList.contains("pseudo-fs")); }
     function syncFsButton() {
       const btn = document.getElementById("tvFsBtn");
-      if (btn) btn.textContent = (getFsEl() || isPseudoFs()) ? "🗗 تصغير الشاشة" : "⛶ ملء الشاشة";
+      const label = btn?.querySelector("span");
+      if (label) label.textContent = (getFsEl() || isPseudoFs()) ? "تصغير الشاشة" : "ملء الشاشة";
     }
 
     async function toggleFullscreen() {
@@ -825,7 +1177,7 @@
       remoteFullscreen = enable;
       document.body.classList.toggle("remote-fs", enable);
       const btn = document.getElementById("remoteFsBtn");
-      if (btn) btn.textContent = enable ? "🗗 خروج من ملء الريموت" : "⛶ ملء الريموت";
+      if (btn) btn.textContent = enable ? "خروج من ملء الريموت" : "ملء الريموت";
       if (!tryBrowserFs) return;
       try {
         const root = document.documentElement;
@@ -844,10 +1196,10 @@
     }
 
     function updateScrubHud(active, timeSec) {
-      const hud = document.getElementById("scrubHud");
+      const hud = document.getElementById("scrubHud"), txt = document.getElementById("scrubHudText");
       if (!hud) return;
       hud.classList.toggle("active", active);
-      if (active) hud.textContent = `⏱️ ${formatTime(timeSec)}`;
+      if (active && txt) txt.textContent = formatTime(timeSec);
     }
 
     function applyApiKeyOnTV(key) {
@@ -1056,7 +1408,7 @@
           btn.innerHTML = `
             <div class="channel-avatar-lg">${ch.name.slice(0, 1)}</div>
             <div>
-              <div style="font-weight:700; font-size:1rem;">${ch.name}</div>
+              <div style="font-weight:700; font-size:1.05rem;">${ch.name}</div>
               <div class="hint">${ch.handle} • ${ch.subs}</div>
             </div>
           `;
@@ -1100,7 +1452,7 @@
 
       function setScrubUI(on) {
         scrubMode = on; pad.classList.toggle("scrubbing", on);
-        title.textContent = on ? "⏱️ وضع التايم لاين (اسحب يمين/يسار)" : "لوح لمسي (Touchpad)";
+        title.textContent = on ? "وضع التايم لاين (اسحب يمين/يسار)" : "لوح لمسي (Touchpad)";
         log.textContent = on ? "اسحب يمين أو يسار لتحريك الوقت، واترك للتثبيت." : "حرّك الماوس على التلفزيون واضغط لاختيار فيديو أو قناة من يوتيوب";
         if (on && navigator.vibrate) navigator.vibrate(25);
       }
